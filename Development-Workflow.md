@@ -1,0 +1,120 @@
+# Development Workflow
+
+`stac_watch` is the daily loop for editing screens/themes and seeing them hot-reload in the running app.
+
+## What it is
+
+`stac_watch` is a **second entrypoint** inside `stac_cli/`. It is *not* a `stac watch` subcommand of `stac.exe` — run it with `dart run` (or `fvm dart run`):
+
+```sh
+fvm dart run stac_cli/bin/stac_watch.dart
+```
+
+## What it does on startup
+
+1. Reads the build ledger `.stac/manifest.json`.
+2. Starts a local dev server on **`0.0.0.0:8090`**.
+3. Spawns `flutter run --machine`, passing `--dart-define=STAC_LOCAL_DEV`, `STAC_DEV_HOST`, `STAC_DEV_PORT`.
+4. Scans `stac/` and `lib/` for `@StacScreen` / `@StacThemeRef` entries, builds every screen and theme once into **`stac/.dev-build/`**, then watches both directories.
+
+## What happens on every save
+
+On every save of a `.dart` file (excluding `*.g.dart`, debounced 300 ms):
+
+1. Rebuilds only the screens/themes that transitively depend on the changed file — editing a model or parser under `lib/` rebuilds the screens that import it.
+2. Writes new JSON to `stac/.dev-build/` and bumps the version in `.stac/manifest.json` **only when the output hash actually changed**.
+3. Triggers a **hot reload** (`app.restart`, `fullRestart: false`) via the Flutter daemon. A changed **theme** forces a **hot restart** (`fullRestart: true`), because themes are memoized at `Stac.initialize` time.
+
+Failed builds are skipped — the error is printed and the last good build stays live.
+
+The dev server mimics the backend's two read endpoints, so the app fetches screens from it instead of the real backend:
+
+```
+GET /app-screens?screenName=<name>   -> {"result": [{"name", "screenJson", "version"}]}
+GET /app-themes?themeName=<name>     -> {"result": [{"name", "themeJson", "version"}]}
+```
+
+Stop with **`q`** or **Ctrl+C** — both restore the terminal, cancel the watchers, stop the dev server, and kill the spawned app.
+
+## Options
+
+| Flag | Default | Effect |
+|---|---|---|
+| `--port <n>` | `8090` | Dev server port, also passed as `STAC_DEV_PORT`. |
+| `--host <s>` | `192.168.1.17` | Host advertised to the app as `STAC_DEV_HOST`. Use your machine's LAN IP for physical devices, `localhost` for emulators on the same machine. |
+| `--device <id>` | auto | Passed to `flutter run` as `-d <id>`. `flutter devices` lists IDs. |
+| `--no-app` | app spawns | Run the server and watch loop without launching the app. |
+| `--no-dev` | dev routing on | Opts **out** of local-dev routing: the app is built with `STAC_LOCAL_DEV=false` and fetches screens from `backendUrl` instead of the dev server. |
+
+## Two common invocations
+
+```sh
+# Standard local loop
+fvm dart run stac_cli/bin/stac_watch.dart
+
+# Watch only, no app — you run the app yourself (e.g. from an IDE)
+fvm dart run stac_cli/bin/stac_watch.dart --no-app
+# then, from another terminal:
+fvm flutter run --dart-define=STAC_LOCAL_DEV=true \
+  --dart-define=STAC_DEV_HOST=localhost --dart-define=STAC_DEV_PORT=8090
+```
+
+## Editing a screen (example)
+
+Open `stac/example/st_splash_page.dart`:
+
+```dart
+import 'package:stac/stac_core.dart';
+import 'package:smoketrees_app_template/features/splash/stac/splash_page_model.dart';
+import 'package:smoketrees_app_template/utils/assets.dart';
+
+@StacScreen(screenName: "splash_page")
+StacWidget stSplashPage() {
+  return SplashPageModel(logoAsset: AppAssets.animatedAppLogo);
+}
+```
+
+Save → the watcher prints `✓ built screen "splash_page" (v<n>)` → the app hot-reloads.
+
+If your edit produces byte-identical JSON, you'll see no rebuild line and no reload — that's intentional, the manifest hash gate suppresses no-op reloads. Press `r` to force one anyway.
+
+Editing `stac/example/st_theme.dart` (the `@StacThemeRef` entry) triggers a full hot restart instead.
+
+## Key commands: `r`, `R`, `q`
+
+The watch session reads single keypresses while it runs:
+
+| Key | Action |
+|---|---|
+| `r` | **Hot reload** — re-push the current build to the running app. |
+| `R` | **Hot restart** — full restart, re-running `main()` and re-resolving the theme. |
+| `q` (or `Q`) | **Quit** — clean shutdown. |
+| `Ctrl+C` | Also quits, same shutdown path. |
+
+`r` and `R` are independent of the file watcher — they re-push whatever is already in `stac/.dev-build/` without rebuilding anything. Useful when the app has drifted but no source file changed: stale backend data, a widget stuck in a bad state, or a reload you suppressed by saving identical output. Manual reloads log `↻ hot reload (manual)` / `↻ hot restart (manual)`, distinguishable from watcher-driven `↻ hot reload` and `↻ hot restart (theme changed)`.
+
+### Two input modes
+
+The hint printed at startup tells you which mode you're in.
+
+**Real terminal** (`stdin.hasTerminal`):
+```
+watching for changes… (r = hot reload, R = hot restart, q = quit)
+```
+Keys fire on the keypress itself — no Enter, character not echoed. Puts stdin into raw mode.
+
+**Piped/non-TTY** (piped output, CI, some IDE run consoles):
+```
+watching for changes… (r/R/q then Enter, or Ctrl+C to stop)
+```
+Raw mode isn't available, so keys are read line-buffered: type `r` and press Enter.
+
+Raw mode is a global terminal setting, so the session captures the incoming mode on start and restores it on every exit path. If a session is killed hard (Task Manager, a crash) before restore runs, your shell can be left without echo — always prefer `q` or Ctrl+C.
+
+With `--no-app` there's no app to talk to, so `r`/`R` print an advisory instead of reloading.
+
+## Related pages
+
+- [Build & Deploy](Build-and-Deploy) — pushing screens to a real backend once you're done iterating
+- [Runtime Routing](Runtime-Routing) — how `STAC_LOCAL_DEV` decides where screens are fetched from
+- [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting) — port conflicts and other sharp edges
