@@ -4,7 +4,6 @@
 * [Getting Started](Getting-Started)
 * [Project Structure](Project-Structure)
 * [Development Workflow](Development-Workflow)
-* [Screens](Screens)
 * [Custom Widgets](Custom-Widgets)
 * [Custom Actions](Custom-Actions)
 * [Wildcard Pages](Wildcard-Pages)

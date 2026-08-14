@@ -119,6 +119,6 @@ Only step 4 reaches production. Steps 1–3 are DSL, so nothing here needs an ap
 
 ## Related pages
 
-- [Screens](Screens) — how `wildcard_page` fits among the other registered routes
+- [Project Structure](Project-Structure#example-screens-already-built-in-example) — how `wildcard_page` fits among the other registered routes
 - [Custom Actions](Custom-Actions) — the general scaffold `StWildcardPageNavAction` is an example of
 - [Build & Deploy](Build-and-Deploy) — pushing a new sub-page to production
