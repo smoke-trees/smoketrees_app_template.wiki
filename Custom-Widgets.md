@@ -1,6 +1,6 @@
 # Custom Widgets (Scaffolding a Stac Parser)
 
-Custom server-driven widgets live under the **root `lib/stac_runtime/widgets/`** as a **model + `.g.dart` + parser trio**, exported from the `smoketrees_app_template` barrel and registered in `lib/stac_runtime/stac_registry.dart`.
+Custom server-driven widgets use a **model + `.g.dart` + parser trio**. The scaffold places new DSL primitives under **root `lib/stac_runtime/widgets/`**, exports them from the `smoketrees_app_template` barrel, and registers them in `lib/stac_runtime/stac_registry.dart`.
 
 The root-level `create_stac_parser.sh` script scaffolds all of it in one command instead of five hand-written files.
 

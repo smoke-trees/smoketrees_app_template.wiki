@@ -28,7 +28,7 @@ So one codebase points at either target, decided entirely by `--dart-define=STAC
 
 ## A separate, unrelated URL: `STAC_BASE_API_URL`
 
-`STAC_BASE_API_URL` has nothing to do with the running app — it's the **CLI's** compile-time define, baked into the compiled `stac.exe` binary, and used only by `stac deploy`. See [Build & Deploy](Build-and-Deploy).
+`STAC_BASE_API_URL` has nothing to do with the running app. It is the **CLI's** compile-time define, baked into the compiled `stac`/`stac.exe` binary and used only by `stac deploy`. See [Build & Deploy](Build-and-Deploy).
 
 ## Common trap
 
@@ -38,4 +38,4 @@ Both URLs are resolved at **compile time**, not read from a runtime environment 
 
 - [Getting Started](Getting-Started) — where `backendUrl` is first set
 - [Development Workflow](Development-Workflow) — how the watch session sets `STAC_LOCAL_DEV` automatically
-- [Build & Deploy](Build-and-Deploy) — how `STAC_BASE_API_URL` gets baked into `stac.exe`
+- [Build & Deploy](Build-and-Deploy) — how `STAC_BASE_API_URL` gets baked into the CLI

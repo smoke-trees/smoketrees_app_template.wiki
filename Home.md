@@ -17,7 +17,7 @@ Stac lets you ship a Dart DSL description of a screen, compile it to JSON, and s
 | Ship a new page without an app release | [Wildcard Pages](Wildcard-Pages) |
 | Understand `backendUrl` vs `stacBaseUrl` | [Runtime Routing](Runtime-Routing) |
 | Compile and push screens to a real backend | [Build & Deploy](Build-and-Deploy) |
-| Look up a `stac.exe` command or flag | [CLI Reference](CLI-Reference) |
+| Look up a `stac` command or flag | [CLI Reference](CLI-Reference) |
 | Debug something that's gone wrong | [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting) |
 
 ## Repository at a glance
@@ -33,7 +33,7 @@ smoketrees_app_template/
 └── pubspec.yaml
 ```
 
-> ⚠️ **Only delete `example/` if you're not using any of its custom widgets.** It's not a sample app — it holds dozens of reusable widgets, the example Stac models/parsers/actions, and the runnable app itself. If your project still relies on widgets from `example/lib/shared/` or `example/lib/stac_runtime/`, removing it breaks the app, the watch loop, and the deploy pipeline.
+> **Only delete the `example/` folder if you're not using any of its custom widgets.** It is not just a sample app: it contains dozens of reusable widgets under `example/lib/shared/` plus the example Stac models, parsers, and actions under `example/lib/stac_runtime/` and `example/lib/features/`. The runnable app, routes, and backend integration also live there. If your project still depends on any of them, removing it breaks the app, the watch loop, and the deploy pipeline.
 
 ## Repository
 

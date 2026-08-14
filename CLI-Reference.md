@@ -1,20 +1,20 @@
 # CLI Reference
 
-`stac.exe` (compiled) is the full CLI; `dart run stac_cli/bin/stac_watch.dart` is the local watch tool. See [Development Workflow](Development-Workflow) for the watch loop in depth and [Build & Deploy](Build-and-Deploy) for the production pipeline.
+`stac` (Windows: `stac.exe`) is the compiled full CLI; `dart run stac_cli/bin/stac_watch.dart` is the local watch tool. See [Development Workflow](Development-Workflow) for the watch loop in depth and [Build & Deploy](Build-and-Deploy) for the production pipeline.
 
 ## Commands
 
 | Command | Purpose |
 |---|---|
-| `stac.exe init` | Scaffold a Stac project (`stac/` sample, `default_stac_options.dart`, optional skills install). |
-| `stac.exe build` | Compile `stac/` → `stac/.build/` JSON. |
-| `stac.exe deploy` | Push `stac/.build/` to `${STAC_BASE_API_URL}/app-screens\|themes/deploy`. |
-| `stac.exe login` / `logout` / `status` | Cloud auth — currently **no-ops**; the auth check in `base_command.dart` is commented out. |
-| `stac.exe project create --name <n>` | Cloud project management. |
-| `stac.exe project list` | Cloud project management. |
-| `stac.exe skills add` | Install a skill. |
-| `stac.exe upgrade` | Self-update the CLI (`--version`, `--force`). |
-| `stac.exe --version` / `--help` | Version / usage. |
+| `stac init` | Scaffold a Stac project (`stac/` sample, `default_stac_options.dart`, optional skills install). |
+| `stac build` | Compile `stac/` → `stac/.build/` JSON. |
+| `stac deploy` | Push `stac/.build/` to `${STAC_BASE_API_URL}/app-screens\|themes/deploy`. |
+| `stac login` / `logout` / `status` | Cloud auth — currently **no-ops**; the auth check in `base_command.dart` is commented out. |
+| `stac project create --name <n>` | Cloud project management. |
+| `stac project list` | Cloud project management. |
+| `stac skills add` | Install a skill. |
+| `stac upgrade` | Self-update the CLI (`--version`, `--force`). |
+| `stac --version` / `--help` | Version / usage. |
 | `dart run stac_cli/bin/stac_watch.dart` | Local hot-reload loop. |
 
 ## Additional flags

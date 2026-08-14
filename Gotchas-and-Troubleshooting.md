@@ -43,7 +43,7 @@ Passing a `wildcardPage` string that isn't a key in the children map renders `Cu
 
 If a screen edit produces byte-identical JSON to what's already built, the watcher won't print a rebuild line or trigger a reload — the manifest hash gate suppresses no-op reloads. This is intentional, not a bug. Press `r` to force a reload anyway.
 
-## `stac.exe login`/`logout`/`status` don't do anything yet
+## `stac login`/`logout`/`status` don't do anything yet
 
 Cloud auth commands exist in the CLI surface but are currently no-ops (the check in `base_command.dart` is commented out). Don't rely on them for access control.
 

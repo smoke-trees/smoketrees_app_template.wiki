@@ -13,7 +13,7 @@ smoketrees_app_template/
 │   │   ├── bottom_navigation/
 │   │   ├── wildcard_page/       #   wildcard_page + pages/{page1,page2}
 │   │   └── test page/           #   note: directory name contains a space
-│   ├── .build/                  # stac.exe build output (deploy pipeline)
+│   ├── .build/                  # stac build output (deploy pipeline)
 │   └── .dev-build/               # watch output (dev loop)
 ├── lib/
 │   ├── shared/                  # reusable common Flutter widgets
@@ -21,39 +21,35 @@ smoketrees_app_template/
 │   ├── features/auth/            # common-widget dependency closure
 │   ├── features/splash/          # common-widget dependency closure
 │   ├── theme/
-│   ├── stac_runtime/widgets/     # DSL primitive models/parsers (root-level)
-│   ├── stac_runtime/actions/     # DSL action models/parsers (root-level)
 │   └── utils/
 ├── example/
 │   └── lib/
 │       ├── main.dart             # Hive init → Stac.initialize → StacApp
 │       ├── app/                   # routes, navigation, bindings, options
-│       ├── core/
-│       ├── features/               # counter and to-do examples
-│       ├── shared/                 # example-specific UI (buttons, cards, dialogs, fields...)
-│       ├── stac_runtime/           # example-specific parser/action composition
-│       └── utils/
+│       ├── stac_runtime/         # example Stac models, parsers, and actions
+│       └── features/             # counter and to-do examples
 ├── stac_cli/                     # the CLI + watch tool (separate Dart package)
 │   ├── bin/stac_cli.dart          #   stac build/deploy/init/… entrypoint
 │   ├── bin/stac_watch.dart        #   watch-loop entrypoint (dart run)
 │   └── lib/watch/                  #   server, watcher, process controller, key_commands, manifest
 ├── .stac/manifest.json            # build ledger (version/hash per screen/theme)
 ├── .fvmrc                         # Flutter 3.44.0
-├── build_stac.bat                 # compile stac.exe with baked-in API URL
+├── build_stac.dart                # cross-platform CLI build script
 ├── create_stac_parser.sh          # scaffold a custom Stac widget parser
 ├── create_stac_action.sh          # scaffold a custom Stac action parser
 └── pubspec.yaml
 ```
 
-> ⚠️ **Only delete `example/` if you're not using any of its custom widgets.** It contains dozens of reusable widgets under `example/lib/shared/` (buttons, cards, dialogs, fields, pages, players, chips, app-wide widgets), the example Stac models/parsers/actions under `example/lib/stac_runtime/` and `example/lib/features/`, and the runnable app itself. Those widgets can be copied or imported into the main `lib/` folder. If your project still depends on any of them, removing `example/` breaks the app, the watch loop, and the deploy pipeline.
+> **Only delete the `example/` folder if you're not using any of its custom widgets.** It is not just a sample app: it contains dozens of reusable widgets under `example/lib/shared/` (buttons, cards, dialogs, fields, pages, players, chips, and app-wide widgets) plus the example Stac models, parsers, and actions under `example/lib/stac_runtime/` and `example/lib/features/`. These widgets can be copied or imported into the main `lib/` folder, and the runnable app, routes, and backend integration all live there. If your project still depends on any of them, removing it breaks the app, the watch loop, and the deploy pipeline.
 
 ## Ownership rule (where new code goes)
 
 | Kind of code | Location |
 |---|---|
-| Reusable Flutter widgets, Stac models/parsers, editable themes | root `lib/` |
-| Application features, routes, controllers, backend integrations, app-specific widgets | `example/lib/` |
-| Deployable Stac screens and themes | `example/stac/lib/` |
+| Reusable common Flutter widgets and their support code | root `lib/shared/`, `lib/core/`, `lib/features/`, `lib/theme/`, and `lib/utils/` |
+| Custom DSL primitive models and parsers scaffolded by the helper scripts | root `lib/stac_runtime/` |
+| Runnable app, routes, backend integrations, example models/parsers/actions, and app features | `example/lib/` |
+| Deployable Stac screens and themes | `stac/example/` |
 
 ## Key flows
 

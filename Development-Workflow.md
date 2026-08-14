@@ -4,7 +4,7 @@
 
 ## What it is
 
-`stac_watch` is a **second entrypoint** inside `stac_cli/`. It is *not* a `stac watch` subcommand of `stac.exe` — run it with `dart run` (or `fvm dart run`):
+`stac_watch` is a **second entrypoint** inside `stac_cli/`. It is *not* a `stac watch` subcommand of the compiled `stac` CLI; run it with `dart run` (or `fvm dart run`):
 
 ```sh
 fvm dart run stac_cli/bin/stac_watch.dart

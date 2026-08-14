@@ -4,24 +4,28 @@ The one-off pipeline for pushing compiled screen/theme JSON to a real backend �
 
 ## 1. Compile the CLI (one time)
 
-`stac.exe` is a compiled binary with your backend URL baked in. `build_stac.bat` wraps the compile:
+The CLI is a compiled native binary with your backend URL baked in. `build_stac.dart` is the single cross-platform build script; it chooses `stac.exe` on Windows and `stac` on macOS/Linux automatically:
 
-```bat
-build_stac.bat "http://192.168.1.17:8080/api"
+```sh
+dart run build_stac.dart "http://192.168.1.17:8080/api"
 ```
 
 or by hand:
 
 ```sh
+# Windows
 dart compile exe stac_cli\bin\stac_cli.dart -D STAC_BASE_API_URL="https://your-backend.com/api" -o stac.exe
+
+# macOS / Linux
+dart compile exe stac_cli/bin/stac_cli.dart -D STAC_BASE_API_URL="https://your-backend.com/api" -o stac
 ```
 
-The URL is baked in **at compile time** — recompile `stac.exe` if the backend URL changes.
+Run the build script with the same `dart` or `fvm dart` command on every platform. The URL is baked in **at compile time**, so recompile the CLI if the backend URL changes.
 
 ## 2. Build the screens to JSON
 
 ```sh
-stac.exe build
+stac build
 ```
 
 Scans `stac/` for `@StacScreen` / `@StacThemeRef`, compiles each into JSON under **`stac/.build/`**, printing `✓ Generated screen: <name>.json` per artifact. `--validate` is accepted but is currently a no-op.
@@ -29,7 +33,7 @@ Scans `stac/` for `@StacScreen` / `@StacThemeRef`, compiles each into JSON under
 ## 3. Deploy to the backend
 
 ```sh
-stac.exe deploy
+stac deploy
 ```
 
 POSTs every file in `stac/.build` to `${STAC_BASE_API_URL}/app-screens/deploy` and `/app-themes/deploy`.
@@ -43,7 +47,7 @@ Deploy never touches `stac/.dev-build` — the dev loop and the deploy pipeline 
 | Directory | Written by | Read by |
 |---|---|---|
 | `stac/.dev-build/` | `stac_watch` | The local dev server, during `flutter run` with `STAC_LOCAL_DEV=true` |
-| `stac/.build/` | `stac.exe build` | `stac.exe deploy` |
+| `stac/.build/` | `stac build` | `stac deploy` |
 
 ## Related pages
 

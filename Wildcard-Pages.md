@@ -94,7 +94,7 @@ Both parsers are registered in `example/lib/stac_runtime/stac_registry.dart` (`W
 1. Create `stac/example/wildcard_page/pages/<name>.dart` returning a `StacWidget` (no annotation — it's a helper, not a screen).
 2. Add it to the map in `wildcard_page.dart`: `'<name>': <name>()`.
 3. Navigate to it with `StWildcardPageNavAction(wildcardPage: '<name>')`.
-4. `stac.exe build && stac.exe deploy` — or just save, if the watch session is running.
+4. `stac build && stac deploy` — or just save, if the watch session is running.
 
 Only step 4 reaches production. Steps 1–3 are DSL, so nothing here needs an app release.
 
