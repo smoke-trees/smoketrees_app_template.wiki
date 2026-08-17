@@ -24,10 +24,6 @@ Before `stac deploy` can succeed, you need to:
 
 The CLI's auth check is currently disabled (commented out), so `stac deploy` runs without requiring `stac login` — but it still needs the endpoints above.
 
-## Default watch host is a hardcoded LAN IP
-
-The default is `192.168.1.17`. On another network, the spawned app can't reach the dev server until you pass `--host` explicitly (use `localhost` for an emulator on the same machine as the watch session).
-
 ## Port mismatch in the fallback default
 
 The watch server defaults to port `8090`, but `urls.dart`'s `STAC_DEV_PORT` fallback default is `8070`. This only matters if the `--dart-define` goes missing somehow — the watch session always passes the real port, so in normal use this is invisible.
@@ -35,15 +31,6 @@ The watch server defaults to port `8090`, but `urls.dart`'s `STAC_DEV_PORT` fall
 ## Themes cost a hot restart
 
 Editing `st_theme.dart` is a slower edit cycle than editing a screen, because themes are memoized at `Stac.initialize` time and require a full hot restart to re-resolve. See [Development Workflow](Development-Workflow).
-
-## The `stac` git dependency is unpinned
-
-```yaml
-stac:
-  git:
-    url: https://github.com/RJ2607/mod_stac.git
-    ref: main
-```
 
 It tracks `main`, not a tag or commit. `flutter pub get` months from now may resolve a different Stac version than what you're developing against today. **Pin a commit SHA** if you need reproducible builds.
 
