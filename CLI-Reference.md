@@ -8,7 +8,7 @@
 |---|---|
 | `stac init` | Scaffold a Stac project (`stac/` sample, `default_stac_options.dart`, optional skills install). |
 | `stac build` | Compile `stac/` → `stac/.build/` JSON. |
-| `stac deploy` | Push `stac/.build/` to `${STAC_BASE_API_URL}/app-screens\|themes/deploy`. |
+| `stac deploy` | Upload `stac/.build/` JSON to `${STAC_BASE_API_URL}/screens` and `/themes` (backend endpoints are not implemented yet — see [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting)). |
 | `stac watch` | Local hot-reload loop (see [Development Workflow](Development-Workflow)). |
 | `stac login` / `logout` / `status` | Cloud auth. |
 | `stac project create --name <n>` / `project list` | Cloud project management. |

@@ -28,9 +28,11 @@ Scans `stac/` for `@StacScreen` / `@StacThemeRef`, compiles each into JSON under
 stac deploy
 ```
 
-POSTs every file in `stac/.build` to `${STAC_BASE_API_URL}/app-screens/deploy` and `/app-themes/deploy`.
+Uploads each JSON in `stac/.build/screens/` to `${STAC_BASE_API_URL}/screens` and each JSON in `stac/.build/themes/` to `${STAC_BASE_API_URL}/themes`, keyed by the `projectId` read from `lib/default_stac_options.dart`.
 
 Flag: `--skip-build` deploys what's already in `stac/.build` without rebuilding.
+
+> **The backend deploy endpoints aren't implemented in this template yet.** `stac deploy` will fail until you create `POST /screens` and `POST /themes` on your backend — see [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting).
 
 ## Dev builds never leak into production
 

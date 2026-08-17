@@ -12,6 +12,18 @@ A second [watch session](Development-Workflow) (or any leftover process) makes s
 
 Editing `urls.dart` needs a **full restart** of the spawned app (`q`, then relaunch) — a hot reload won't pick it up. Process env vars can't change `fromEnvironment` values either; only `--dart-define` can. This is also why the `STAC_BASE_API_URL` env var in `.vscode/launch.json` has no effect on the running app — see [Runtime Routing](Runtime-Routing).
 
+## `stac deploy` has no backend endpoint to talk to yet
+
+The deploy pipeline is **not configured out of the box** — the template ships without the backend-side deploy endpoints, so `stac deploy` fails with upload errors until you create them. The CLI POSTs each JSON in `stac/.build/screens/` to `${STAC_BASE_API_URL}/screens` and each JSON in `stac/.build/themes/` to `${STAC_BASE_API_URL}/themes`, with payloads like `{projectId, screenName, stacJson}` / `{projectId, themeName, themeJson}`.
+
+Before `stac deploy` can succeed, you need to:
+
+1. **Create the deploy method** — implement `POST ${STAC_BASE_API_URL}/screens` and `POST ${STAC_BASE_API_URL}/themes` on your backend to persist the uploaded JSON for the project.
+2. **Set `STAC_BASE_API_URL`** (see [Build & Deploy](Build-and-Deploy)) — otherwise deploy throws `Missing required environment variable: STAC_BASE_API_URL`.
+3. **Have a `lib/default_stac_options.dart` with a `projectId`** — deploy reads it from that file and aborts if missing (`Run "stac init" first.`).
+
+The CLI's auth check is currently disabled (commented out), so `stac deploy` runs without requiring `stac login` — but it still needs the endpoints above.
+
 ## Default watch host is a hardcoded LAN IP
 
 The default is `192.168.1.17`. On another network, the spawned app can't reach the dev server until you pass `--host` explicitly (use `localhost` for an emulator on the same machine as the watch session).
