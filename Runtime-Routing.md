@@ -28,14 +28,14 @@ So one codebase points at either target, decided entirely by `--dart-define=STAC
 
 ## A separate, unrelated URL: `STAC_BASE_API_URL`
 
-`STAC_BASE_API_URL` has nothing to do with the running app. It is the **CLI's** compile-time define, baked into the compiled `stac`/`stac.exe` binary and used only by `stac deploy`. See [Build & Deploy](Build-and-Deploy).
+`STAC_BASE_API_URL` has nothing to do with the running app. It is the **CLI's** runtime config — read from the environment or the CLI's `.env` file — and used only by `stac deploy`. See [Build & Deploy](Build-and-Deploy).
 
 ## Common trap
 
-Both URLs are resolved at **compile time**, not read from a runtime environment variable. Editing `urls.dart`, or expecting a shell/`launch.json` env var to override `STAC_BASE_API_URL`, silently does nothing until you pass the value via `--dart-define` (app) or `-D` (CLI compile) and rebuild. See [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting) for the full list.
+`AppUrls.backendUrl` and `AppUrls.stacBaseUrl` are resolved at **compile time**, not read from a runtime environment variable. Editing `urls.dart`, or expecting a shell/`launch.json` env var to override them, silently does nothing until you pass the value via `--dart-define` and rebuild. This is also why the `STAC_BASE_API_URL` env var in `.vscode/launch.json` has no effect on the running app — it only feeds the CLI's `stac deploy`. See [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting) for the full list.
 
 ## Related pages
 
 - [Getting Started](Getting-Started) — where `backendUrl` is first set
 - [Development Workflow](Development-Workflow) — how the watch session sets `STAC_LOCAL_DEV` automatically
-- [Build & Deploy](Build-and-Deploy) — how `STAC_BASE_API_URL` gets baked into the CLI
+- [Build & Deploy](Build-and-Deploy) — how `STAC_BASE_API_URL` is read by `stac deploy`

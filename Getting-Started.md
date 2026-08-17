@@ -37,15 +37,15 @@ dependencies:
 
 > It tracks `main` unpinned — running `flutter pub get` months from now may resolve a different Stac version. Pin a commit SHA if you need reproducible builds.
 
-### 2. Get the CLI's dependencies
+### 2. Install the `stac` CLI (one time)
 
-`stac_cli/` is its **own Dart package** and is not a dependency of the root project, so step 1 does not resolve it. This step is required:
+**Required.** The CLI is a globally activated package pulled from the `st_sdui` monorepo — it is *not* a dependency of the root project, so step 1 does not resolve it:
 
 ```sh
-dart pub get --directory stac_cli
+dart pub global activate --source git --git-path packages/stac_cli --git-ref main https://github.com/smoke-trees/st_sdui.git
 ```
 
-Skipping this makes `dart run stac_cli/bin/stac_watch.dart` fail to resolve its imports.
+Verify the install with `stac --version`. If `stac` is not found on your `PATH`, add Dart's global executables directory: `%LOCALAPPDATA%\Pub\Cache\bin` on Windows, `$HOME/.pub-cache/bin` on macOS/Linux.
 
 ### 3. Point the app at your backend (one time)
 
@@ -70,10 +70,10 @@ The first screen is `splash_page`, which auto-routes after ~5s to `sign_in` (no 
 ### 5. Start the watch session
 
 ```sh
-fvm dart run stac_cli/bin/stac_watch.dart
+stac watch
 ```
 
-Local dev routing is **on by default** — no flag needed. See [Development Workflow](Development-Workflow) for daily usage.
+That's the whole setup. Local dev routing is **on by default** — no flag needed. See [Development Workflow](Development-Workflow) for daily usage.
 
 ## Next steps
 

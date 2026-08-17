@@ -2,25 +2,17 @@
 
 The one-off pipeline for pushing compiled screen/theme JSON to a real backend — distinct from the local [watch loop](Development-Workflow), which never touches production.
 
-## 1. Compile the CLI (one time)
+## 1. Point the CLI at your backend (one time)
 
-The CLI is a compiled native binary with your backend URL baked in. `build_stac.dart` is the single cross-platform build script; it chooses `stac.exe` on Windows and `stac` on macOS/Linux automatically:
-
-```sh
-dart run build_stac.dart "http://192.168.1.17:8080/api"
-```
-
-or by hand:
+The CLI is installed globally via `dart pub global activate` (see [Getting Started](Getting-Started)). `stac deploy` reads your backend URL from `STAC_BASE_API_URL` — set it in your shell, or in the CLI's `.env` file:
 
 ```sh
-# Windows
-dart compile exe stac_cli\bin\stac_cli.dart -D STAC_BASE_API_URL="https://your-backend.com/api" -o stac.exe
-
 # macOS / Linux
-dart compile exe stac_cli/bin/stac_cli.dart -D STAC_BASE_API_URL="https://your-backend.com/api" -o stac
-```
+export STAC_BASE_API_URL="https://your-backend.com/api"
 
-Run the build script with the same `dart` or `fvm dart` command on every platform. The URL is baked in **at compile time**, so recompile the CLI if the backend URL changes.
+# PowerShell (Windows)
+$env:STAC_BASE_API_URL = "https://your-backend.com/api"
+```
 
 ## 2. Build the screens to JSON
 
@@ -46,8 +38,12 @@ Deploy never touches `stac/.dev-build` — the dev loop and the deploy pipeline 
 
 | Directory | Written by | Read by |
 |---|---|---|
-| `stac/.dev-build/` | `stac_watch` | The local dev server, during `flutter run` with `STAC_LOCAL_DEV=true` |
+| `stac/.dev-build/` | `stac watch` | The local dev server, during `flutter run` with `STAC_LOCAL_DEV=true` |
 | `stac/.build/` | `stac build` | `stac deploy` |
+
+## Same commands on iOS and Android
+
+All of the above — `stac watch`, `stac build`, `stac deploy` — are platform-agnostic. The CLI produces the same JSON and talks to the same backend regardless of which platform the app runs on, so **there is no separate command set for iOS vs Android**. The only platform-dependent bit is which device you point the watch loop at via `--device` (a simulator/emulator ID from `flutter devices`), and even then the command is identical.
 
 ## Related pages
 

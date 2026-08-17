@@ -1,13 +1,13 @@
 # Development Workflow
 
-`stac_watch` is the daily loop for editing screens/themes and seeing them hot-reload in the running app.
+`stac watch` is the daily loop for editing screens/themes and seeing them hot-reload in the running app.
 
 ## What it is
 
-`stac_watch` is a **second entrypoint** inside `stac_cli/`. It is *not* a `stac watch` subcommand of the compiled `stac` CLI; run it with `dart run` (or `fvm dart run`):
+`stac watch` is a **subcommand of the globally installed `stac` CLI**, alongside `build` and `deploy`. Run it with `stac watch` (or `fvm dart ... stac` if you need the FVM-pinned Dart on `PATH`):
 
 ```sh
-fvm dart run stac_cli/bin/stac_watch.dart
+stac watch
 ```
 
 ## What it does on startup
@@ -50,10 +50,10 @@ Stop with **`q`** or **Ctrl+C** — both restore the terminal, cancel the watche
 
 ```sh
 # Standard local loop
-fvm dart run stac_cli/bin/stac_watch.dart
+stac watch
 
 # Watch only, no app — you run the app yourself (e.g. from an IDE)
-fvm dart run stac_cli/bin/stac_watch.dart --no-app
+stac watch --no-app
 # then, from another terminal:
 fvm flutter run --dart-define=STAC_LOCAL_DEV=true \
   --dart-define=STAC_DEV_HOST=localhost --dart-define=STAC_DEV_PORT=8090

@@ -28,13 +28,8 @@ smoketrees_app_template/
 │       ├── app/                   # routes, navigation, bindings, options
 │       ├── stac_runtime/         # example Stac models, parsers, and actions
 │       └── features/             # counter and to-do examples
-├── stac_cli/                     # the CLI + watch tool (separate Dart package)
-│   ├── bin/stac_cli.dart          #   stac build/deploy/init/… entrypoint
-│   ├── bin/stac_watch.dart        #   watch-loop entrypoint (dart run)
-│   └── lib/watch/                  #   server, watcher, process controller, key_commands, manifest
 ├── .stac/manifest.json            # build ledger (version/hash per screen/theme)
 ├── .fvmrc                         # Flutter 3.44.0
-├── build_stac.dart                # cross-platform CLI build script
 ├── create_stac_parser.sh          # scaffold a custom Stac widget parser
 ├── create_stac_action.sh          # scaffold a custom Stac action parser
 └── pubspec.yaml

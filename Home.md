@@ -4,6 +4,19 @@ A **Stac** (Server-Driven UI) Flutter template. Reusable common widgets live in 
 
 Stac lets you ship a Dart DSL description of a screen, compile it to JSON, and serve that JSON to the app at runtime — so new screens, layout tweaks, and copy changes can go out without an app store release.
 
+## Use cases
+
+This template is built for teams that move UI decisions to the backend. Everything below ships with a `stac build && stac deploy` — no app store submission:
+
+- **Content-heavy apps** — news, e-commerce, and marketplace apps where layouts, product pages, and landing screens change frequently. Edit the screen DSL under `stac/example/` and deploy.
+- **Marketing & promotions** — swap banners, feature cards, and offers on the fly, and run timed campaigns from the server. The [`wildcard_page`](Wildcard-Pages) route exists exactly for this: a sale or campaign page can be live this week and gone next week with no app update.
+- **Personalization** — render different layouts per user segment, region, or device from a single codebase. Screens ship as JSON, so the backend picks which variant to serve per request.
+- **A/B testing** — experiment with variants of a screen or theme and measure engagement without shipping new builds. The watch loop's hot-reload and theme hot-restart make iterating on variants fast.
+- **Operational dashboards & admin tools** — update forms, tables, and workflows as business logic evolves, without re-submitting to the app store.
+- **Onboarding & feature flags** — roll out new screens gradually, or tailor onboarding flows per market. Routing is data-driven: `splash_page` decides between `sign_in` and `bottom_navigation` at runtime.
+- **White-labeling** — reuse one Flutter binary across brands by driving logos, colors, and themes from the server. `main_theme` (`@StacThemeRef`) can be swapped server-side; editing it just costs a hot restart in the dev loop.
+- **Rapid prototyping** — validate UI ideas in a running app by changing Dart source and hot-reloading via the dev server. See [Development Workflow](Development-Workflow).
+
 ## Where to start
 
 | I want to... | Go to |
@@ -27,7 +40,6 @@ smoketrees_app_template/
 ├── stac/            # Stac DSL — screens & themes as Dart
 ├── lib/              # Reusable Flutter widgets, Stac parsers/models, themes
 ├── example/           # Runnable app, routes, features, backend integration
-├── stac_cli/          # CLI + watch tool (separate Dart package)
 ├── create_stac_parser.sh
 ├── create_stac_action.sh
 └── pubspec.yaml
