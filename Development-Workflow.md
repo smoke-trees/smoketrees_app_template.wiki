@@ -4,7 +4,7 @@
 
 ## What it is
 
-`stac watch` is a **subcommand of the globally installed `stac` CLI**, alongside `build` and `deploy`. Run it with `stac watch` (or `fvm dart ... stac` if you need the FVM-pinned Dart on `PATH`):
+`stac watch` is a **subcommand of the globally installed `stac` CLI**, alongside `build`. Run it with `stac watch` (or `fvm dart ... stac` if you need the FVM-pinned Dart on `PATH`):
 
 ```sh
 stac watch
@@ -127,6 +127,6 @@ With `--no-app` there's no app to talk to, so `r`/`R` print an advisory instead 
 
 ## Related pages
 
-- [Build & Deploy](Build-and-Deploy) — pushing screens to a real backend once you're done iterating
+- [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting) — deployment is a future TODO and is not configured
 - [Runtime Routing](Runtime-Routing) — how `STAC_LOCAL_DEV` decides where screens are fetched from
 - [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting) — port conflicts and other sharp edges

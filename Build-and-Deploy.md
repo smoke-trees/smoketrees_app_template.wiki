@@ -1,56 +1,45 @@
 # Build & Deploy
 
-The one-off pipeline for pushing compiled screen/theme JSON to a real backend — distinct from the local [watch loop](Development-Workflow), which never touches production.
+This page documents the supported local build workflow. Backend deployment is not configured in this template yet; see the deployment TODO in [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting).
 
-## 1. Point the CLI at your backend (one time)
+## Build screens and themes
 
-The CLI is installed globally via `dart pub global activate` (see [Getting Started](Getting-Started)). `stac deploy` reads your backend URL from `STAC_BASE_API_URL` — set it in your shell, or in the CLI's `.env` file:
-
-```sh
-# macOS / Linux
-export STAC_BASE_API_URL="https://your-backend.com/api"
-
-# PowerShell (Windows)
-$env:STAC_BASE_API_URL = "https://your-backend.com/api"
-```
-
-## 2. Build the screens to JSON
+Run from the repository root:
 
 ```sh
 stac build
 ```
 
-Scans `stac/` for `@StacScreen` / `@StacThemeRef`, compiles each into JSON under **`stac/.build/`**, printing `✓ Generated screen: <name>.json` per artifact. `--validate` is accepted but is currently a no-op.
+The CLI scans `stac/` for `@StacScreen` and `@StacThemeRef` entries, compiles them into JSON, and writes the artifacts under **`stac/.build/`**. Use this to inspect or validate the generated screen/theme payloads locally.
 
-## 3. Deploy to the backend
+The `--validate` flag is accepted but is currently a no-op:
 
 ```sh
-stac deploy
+stac build --validate
 ```
 
-Uploads each JSON in `stac/.build/screens/` to `${STAC_BASE_API_URL}/screens` and each JSON in `stac/.build/themes/` to `${STAC_BASE_API_URL}/themes`, keyed by the `projectId` read from `lib/default_stac_options.dart`.
+## Build output directories
 
-Flag: `--skip-build` deploys what's already in `stac/.build` without rebuilding.
+The local build and watch workflows use separate output directories:
 
-> **The backend deploy endpoints aren't implemented in this template yet.** `stac deploy` will fail until you create `POST /screens` and `POST /themes` on your backend — see [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting).
-
-Treat `stac build` as the supported local artifact step until those endpoints exist. Do not describe `stac deploy` as a working release step for a fresh clone.
-
-## Dev builds never leak into production
-
-Deploy never touches `stac/.dev-build` — the dev loop and the deploy pipeline write to **separate directories on purpose**, so a watch-mode save can't be published by accident.
-
-| Directory | Written by | Read by |
+| Directory | Written by | Used for |
 |---|---|---|
-| `stac/.dev-build/` | `stac watch` | The local dev server, during `flutter run` with `STAC_LOCAL_DEV=true` |
-| `stac/.build/` | `stac build` | `stac deploy` |
+| `stac/.dev-build/` | `stac watch` | Local dev server responses during the watch session |
+| `stac/.build/` | `stac build` | Local screen/theme JSON artifacts |
 
-## Same commands on iOS and Android
+Do not hand-edit either directory. Re-run `stac build` or use `stac watch` after changing a DSL file or a runtime model/parser.
 
-All of the above — `stac watch`, `stac build`, `stac deploy` — are platform-agnostic. The CLI produces the same JSON and talks to the same backend regardless of which platform the app runs on, so **there is no separate command set for iOS vs Android**. The only platform-dependent bit is which device you point the watch loop at via `--device` (a simulator/emulator ID from `flutter devices`), and even then the command is identical.
+## Deployment status
+
+There is no supported deploy command in this template. The backend endpoints, authentication, project configuration, and release workflow required to publish `stac/.build/` are still TODO items. Do not treat local build output as deployed production content.
+
+## Same command on iOS and Android
+
+`stac build` and `stac watch` are platform-agnostic. They generate and serve the same JSON regardless of the target platform. The only platform-dependent setting is the device passed to `stac watch --device`.
 
 ## Related pages
 
-- [CLI Reference](CLI-Reference) — full command/flag list
-- [Development Workflow](Development-Workflow) — the local loop this pipeline is separate from
-- [Runtime Routing](Runtime-Routing) — `STAC_BASE_API_URL` vs `AppUrls.backendUrl`/`stacBaseUrl`
+- [CLI Reference](CLI-Reference) — command and flag list
+- [Development Workflow](Development-Workflow) — local hot-reload loop
+- [Runtime Routing](Runtime-Routing) — how the app selects the local or backend screen URL
+- [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting) — deployment TODO and other sharp edges

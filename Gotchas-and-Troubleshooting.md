@@ -10,19 +10,20 @@ A second [watch session](Development-Workflow) (or any leftover process) makes s
 
 ## `stacBaseUrl` and `STAC_LOCAL_DEV` are compile-time
 
-Editing `urls.dart` needs a **full restart** of the spawned app (`q`, then relaunch) — a hot reload won't pick it up. Process env vars can't change `fromEnvironment` values either; only `--dart-define` can. This is also why the `STAC_BASE_API_URL` env var in `.vscode/launch.json` has no effect on the running app — see [Runtime Routing](Runtime-Routing).
+Editing `urls.dart` needs a **full restart** of the spawned app (`q`, then relaunch) — a hot reload won't pick it up. Process env vars can't change `fromEnvironment` values either; only `--dart-define` can. See [Runtime Routing](Runtime-Routing).
 
-## `stac deploy` has no backend endpoint to talk to yet
+## TODO: backend screen/theme delivery
 
-The deploy pipeline is **not configured out of the box** — the template ships without the backend-side deploy endpoints, so `stac deploy` fails with upload errors until you create them. The CLI POSTs each JSON in `stac/.build/screens/` to `${STAC_BASE_API_URL}/screens` and each JSON in `stac/.build/themes/` to `${STAC_BASE_API_URL}/themes`, with payloads like `{projectId, screenName, stacJson}` / `{projectId, themeName, themeJson}`.
+Deployment is not configured in this template and is intentionally not listed as a supported `stac` command. `stac build` only creates local JSON artifacts under `stac/.build/`. The local build workflow is documented in [Build & Deploy](Build-and-Deploy).
 
-Before `stac deploy` can succeed, you need to:
+Before adding a deployment command or release workflow, the project needs:
 
-1. **Create the deploy method** — implement `POST ${STAC_BASE_API_URL}/screens` and `POST ${STAC_BASE_API_URL}/themes` on your backend to persist the uploaded JSON for the project.
-2. **Set `STAC_BASE_API_URL`** (see [Build & Deploy](Build-and-Deploy)) — otherwise deploy throws `Missing required environment variable: STAC_BASE_API_URL`.
-3. **Have a `lib/default_stac_options.dart` with a `projectId`** — deploy reads it from that file and aborts if missing (`Run "stac init" first.`).
+1. Backend endpoints for persisting screen and theme JSON, for example `POST /screens` and `POST /themes`.
+2. Authentication and project configuration for publishing artifacts.
+3. A documented mapping between generated files and backend payloads.
+4. A release process that verifies the uploaded JSON before making it available to clients.
 
-The CLI's auth check is currently disabled (commented out), so `stac deploy` runs without requiring `stac login` — but it still needs the endpoints above.
+Until this TODO is completed, use `stac watch` for local development and `stac build` for local artifact generation. Do not treat the generated files as deployed or production-ready by themselves.
 
 ## Port mismatch in the fallback default
 

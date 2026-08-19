@@ -29,7 +29,7 @@ This template is built for teams that move UI decisions to the backend. Screens 
 | Add a new server-driven action | [Custom Actions](Custom-Actions) |
 | Ship a new page without an app release | [Wildcard Pages](Wildcard-Pages) |
 | Understand `backendUrl` vs `stacBaseUrl` | [Runtime Routing](Runtime-Routing) |
-| Compile and push screens to a real backend | [Build & Deploy](Build-and-Deploy) |
+| Compile screen/theme JSON locally | [Build & Deploy](Build-and-Deploy) |
 | Look up a `stac` command or flag | [CLI Reference](CLI-Reference) |
 | Debug something that's gone wrong | [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting) |
 

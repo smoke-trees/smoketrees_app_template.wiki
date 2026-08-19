@@ -7,7 +7,7 @@ Screen JSON ships over the air, but **route names do not** — every reachable r
 - **Special events** — a sale banner, a campaign landing page, a one-off announcement that has to be live this week and gone next week.
 - **Any page you don't want to spend an app update on** — a T&C revision, a new help article, a page that only exists for one cohort.
 
-`wildcard_page` is the pre-registered route that absorbs all of these. It's one route in `app_pages.dart` that hosts an arbitrary number of sub-pages, so shipping a new page becomes a `stac deploy` instead of a release.
+`wildcard_page` is the pre-registered route that absorbs all of these. It's one route in `app_pages.dart` that hosts an arbitrary number of sub-pages, so the generated JSON can be updated without adding a native route or app release once backend delivery is configured.
 
 ## How it works
 
@@ -32,7 +32,7 @@ StacWidget wildcardPage() =>
     WildcardPageModel(children: {'page1': page1(), 'page2': page2()});
 ```
 
-Adding `'summer_sale': summerSale()` to that map and deploying is the entire "new page" flow — no `app_pages.dart` edit, no release.
+Adding `'summer_sale': summerSale()` to that map and building the JSON is the local "new page" flow — no `app_pages.dart` edit. Backend delivery remains a documented TODO; see [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting).
 
 ## Why there's a dedicated action
 
@@ -51,7 +51,7 @@ Three ways to break this with **no compile error and no runtime exception** — 
 - Forget `arguments` entirely.
 - Use a navigation style whose `StacNavigator` helper doesn't accept `arguments` (`pushReplacementStac` and `pushAndRemoveAllStac` don't).
 
-The failure shows up as a blank/error page after deploy — the worst place to find it.
+The failure shows up as a blank/error page when the generated screen is consumed — the worst place to find it.
 
 `StWildcardPageNavAction` removes the choice. The key is written once inside the action, `wildcardPage` is a **required typed field**, and the navigation style is an **enum** instead of a hand-assembled `arguments` map:
 
@@ -94,7 +94,7 @@ Both parsers are registered in `lib/stac_runtime/stac_registry.dart` (`WildcardP
 1. Create `stac/wildcard_page/pages/<name>.dart` returning a `StacWidget` (no annotation — it's a helper, not a screen).
 2. Add it to the map in `wildcard_page.dart`: `'<name>': <name>()`.
 3. Navigate to it with `StWildcardPageNavAction(wildcardPage: '<name>')`.
-4. Run `stac build`; deploy only after your backend upload endpoints are configured, or just save if the watch session is running.
+4. Run `stac build`, or just save if the watch session is running. Backend delivery is not configured yet.
 
 Only step 4 reaches production. Steps 1–3 are DSL, so nothing here needs an app release.
 
@@ -121,4 +121,4 @@ Only step 4 reaches production. Steps 1–3 are DSL, so nothing here needs an ap
 
 - [Project Structure](Project-Structure#example-screens-already-built-in-example) — how `wildcard_page` fits among the other registered routes
 - [Custom Actions](Custom-Actions) — the general scaffold `StWildcardPageNavAction` is an example of
-- [Build & Deploy](Build-and-Deploy) — pushing a new sub-page to production
+- [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting) — backend delivery TODO

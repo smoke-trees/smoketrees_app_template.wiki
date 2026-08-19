@@ -8,7 +8,6 @@
 |---|---|
 | `stac init` | Scaffold a Stac project (`stac/` sample, `default_stac_options.dart`, optional skills install). |
 | `stac build` | Compile annotated DSL in `stac/` into `stac/.build/` JSON. |
-| `stac deploy` | Upload `stac/.build/` JSON to `${STAC_BASE_API_URL}/screens` and `/themes`; backend endpoints are not implemented in this template yet. |
 | `stac watch` | Local hot-reload loop (see [Development Workflow](Development-Workflow)). |
 | `stac login` / `logout` / `status` | Cloud auth. |
 | `stac project create --name <n>` / `project list` | Cloud project management. |
@@ -21,7 +20,6 @@
 | Flag | On command | Purpose |
 |---|---|---|
 | `--project <dir>` | `build` | Point at a different project directory. |
-| `--skip-build` | `deploy` | Deploy the existing `stac/.build` output without recompiling. |
 | `--description <d>` | `project create` | Set a description for the cloud project. |
 | `-v`, `--verbose` | global | Verbose logging for any command. |
 
@@ -41,5 +39,6 @@ These are Dart project commands, not `stac` subcommands:
 
 ## Related pages
 
-- [Build & Deploy](Build-and-Deploy)
 - [Development Workflow](Development-Workflow)
+- [Build & Deploy](Build-and-Deploy) — local build output only
+- [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting) — deferred deployment setup
