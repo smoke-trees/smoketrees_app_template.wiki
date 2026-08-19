@@ -22,6 +22,7 @@ This template is built for teams that move UI decisions to the backend. Screens 
 | I want to... | Go to |
 |---|---|
 | Clone the repo and get it running | [Getting Started](Getting-Started) |
+| Understand package and dependency definitions | [Package Configuration](Package-Configuration) |
 | Understand how the folders fit together | [Project Structure](Project-Structure) |
 | Run the local hot-reload loop day to day | [Development Workflow](Development-Workflow) |
 | See what screens already exist | [Project Structure](Project-Structure#example-screens-already-built-in-example) |

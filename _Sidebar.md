@@ -2,6 +2,7 @@
 
 * [Home](Home)
 * [Getting Started](Getting-Started)
+* [Package Configuration](Package-Configuration)
 * [Project Structure](Project-Structure)
 * [Development Workflow](Development-Workflow)
 * [Custom Widgets](Custom-Widgets)

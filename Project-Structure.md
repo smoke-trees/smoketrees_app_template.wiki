@@ -20,9 +20,9 @@ smoketrees_app_template/
 |   └── .dev-build/              # watch-mode output
 ├── .stac/manifest.json          # build ledger (version/hash per screen/theme)
 ├── .fvmrc                       # Flutter 3.44.0
+├── pubspec.yaml                 # package, dependency, override, and asset definitions
 ├── create_stac_parser.dart      # cross-platform Stac widget parser scaffold
-├── create_stac_action.dart      # cross-platform Stac action parser scaffold
-└── pubspec.yaml
+└── create_stac_action.dart      # cross-platform Stac action parser scaffold
 ```
 
 > **The `example/` folder is the reference app.** It contains the runnable app, routes, backend integration, feature modules, and examples of Stac models, parsers, and actions. Replace it as a unit when creating your product, while keeping reusable runtime code in root `lib/`.
@@ -74,6 +74,7 @@ Adding a brand-new named screen means editing app code (a rebuild + release). To
 
 ## Related pages
 
+- [Package Configuration](Package-Configuration) — package identity, dependencies, Stac Git overrides, and assets
 - [Custom Widgets](Custom-Widgets) and [Custom Actions](Custom-Actions) — extending `lib/stac_runtime/`
 - [Wildcard Pages](Wildcard-Pages) — shipping new pages without an app release
 - [Runtime Routing](Runtime-Routing) — how `backendUrl` and `stacBaseUrl` fit in

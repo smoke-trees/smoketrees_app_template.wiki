@@ -27,17 +27,25 @@ flutter run -t example/lib/main.dart
 
 Use `fvm flutter` instead of `flutter` when you want to enforce the version pinned in `.fvmrc`.
 
-The `stac` package itself is pulled from **Git, not pub.dev** (see `pubspec.yaml`):
+The `stac` package and its overridden support packages are pulled from the `smoke-trees/st_sdui` Git monorepo, not pub.dev. See [Package Configuration](Package-Configuration) for the full dependency and asset setup:
 
 ```yaml
 dependencies:
   stac:
     git:
-      url: https://github.com/RJ2607/mod_stac.git
+      url: https://github.com/smoke-trees/st_sdui.git
       ref: main
+      path: packages/stac
+
+dependency_overrides:
+  stac_core:
+    git:
+      url: https://github.com/smoke-trees/st_sdui.git
+      ref: main
+      path: packages/stac_core
 ```
 
-> It tracks `main` unpinned — running `flutter pub get` months from now may resolve a different Stac version. Pin a commit SHA if you need reproducible builds.
+> These entries track `main` unpinned. Running `flutter pub get` months from now may resolve a different Stac version. Pin one commit SHA consistently across the Stac Git entries if you need reproducible builds.
 
 ### 2. Install the `stac` CLI (one time)
 
@@ -79,6 +87,7 @@ That's the whole setup. Local dev routing is **on by default** — no flag neede
 
 ## Next steps for extending the template
 
+- Understand package, dependency override, code-generation, and asset definitions: [Package Configuration](Package-Configuration)
 - Add a reusable Flutter widget directly under `lib/shared/`.
 - Add a reusable server-driven widget with `dart run create_stac_parser.dart`; see [Custom Widgets](Custom-Widgets).
 - Add typed server-driven behavior with `dart run create_stac_action.dart`; see [Custom Actions](Custom-Actions).
