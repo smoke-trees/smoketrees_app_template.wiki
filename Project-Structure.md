@@ -4,33 +4,24 @@
 
 ```
 smoketrees_app_template/
-├── stac/                       # Stac DSL — screens & themes as Dart
-│   ├── st_theme.dart            #   @StacThemeRef(name: 'main_theme')
-│   ├── st_splash_page.dart
-│   ├── hello_world.dart         #   helper, no annotation
-│   ├── auth/                     #   sign_in, sign_up
-│   ├── bottom_navigation/
-│   ├── wildcard_page/           #   wildcard_page + pages/{page1,page2}
-│   └── test page/                #   note: directory name contains a space
-│   ├── .build/                  # stac build output
-│   └── .dev-build/               # watch output (dev loop)
+├── example/                     # example todo application
 ├── lib/
+│   ├── app/                     # pages routing and controller bindings
+│   ├── core/                    # networking, storage, auth, settings
+│   ├── enums/                   # define enums here
+│   ├── features/                # all main pages like auth, bottom_navigation, and etc
 │   ├── shared/                  # reusable common Flutter widgets
-│   ├── core/                     # support required by common widgets
-│   ├── features/auth/            # common-widget dependency closure
-│   ├── features/splash/          # common-widget dependency closure
+│   ├── stac_runtime/            # reusable Stac widgets, parsers, actions
 │   ├── theme/
-│   └── utils/
-├── example/
-│   └── lib/
-│       ├── main.dart             # Hive init → Stac.initialize → StacApp
-│       ├── app/                   # routes, navigation, bindings, options
-│       ├── stac_runtime/         # example Stac models, parsers, and actions
-│       └── features/             # counter and to-do examples
-├── .stac/manifest.json            # build ledger (version/hash per screen/theme)
-├── .fvmrc                         # Flutter 3.44.0
-├── create_stac_parser.dart        # scaffold a custom Stac widget parser
-├── create_stac_action.dart        # scaffold a custom Stac action parser
+│   |── utils/
+├── stac/                        # root package Stac DSL/helpers
+|   ├── lib/                     # screen and theme DSL
+|   ├── .build/                  # generated JSON output
+|   └── .dev-build/              # watch-mode output
+├── .stac/manifest.json          # build ledger (version/hash per screen/theme)
+├── .fvmrc                       # Flutter 3.44.0
+├── create_stac_parser.dart      # cross-platform Stac widget parser scaffold
+├── create_stac_action.dart      # cross-platform Stac action parser scaffold
 └── pubspec.yaml
 ```
 
