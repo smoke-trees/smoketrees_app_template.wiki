@@ -15,7 +15,7 @@ stac watch
 1. Reads the build ledger `.stac/manifest.json`.
 2. Starts a local dev server on **`0.0.0.0:8090`**.
 3. Spawns `flutter run --machine`, passing `--dart-define=STAC_LOCAL_DEV`, `STAC_DEV_HOST`, `STAC_DEV_PORT`.
-4. Scans `stac/` and `lib/` for `@StacScreen` / `@StacThemeRef` entries, builds every screen and theme once into **`stac/.dev-build/`**, then watches both directories.
+4. Scans `stac/` and `lib/` for `@StacScreen` / `@StacThemeRef` entries, builds every screen and theme once into **`stac/.dev-build/`**, then watches both directories. Changes to a parser/model under `lib/` rebuild screens that import it.
 
 ## What happens on every save
 
@@ -61,7 +61,7 @@ fvm flutter run --dart-define=STAC_LOCAL_DEV=true \
 
 ## Editing a screen (example)
 
-Open `stac/example/st_splash_page.dart`:
+Open the reference DSL entry under `stac/`, for example `stac/st_splash_page.dart`:
 
 ```dart
 import 'package:stac/stac_core.dart';
@@ -78,7 +78,19 @@ Save → the watcher prints `✓ built screen "splash_page" (v<n>)` → the app 
 
 If your edit produces byte-identical JSON, you'll see no rebuild line and no reload — that's intentional, the manifest hash gate suppresses no-op reloads. Press `r` to force one anyway.
 
-Editing `stac/example/st_theme.dart` (the `@StacThemeRef` entry) triggers a full hot restart instead.
+Editing the `@StacThemeRef` entry under `stac/` triggers a full hot restart instead.
+
+## Adding a parser or action during the watch session
+
+The generators modify Dart source, so the normal loop applies:
+
+```sh
+dart run create_stac_parser.dart ProductBadge controls
+dart run create_stac_action.dart OpenProduct navigation
+fvm dart run build_runner build --delete-conflicting-outputs
+```
+
+Implement the generated model and parser/action parser, confirm the registry entry, then save. The watcher rebuilds any annotated screen that depends on the changed runtime code. See [Custom Widgets](Custom-Widgets) and [Custom Actions](Custom-Actions) for complete examples.
 
 ## Key commands: `r`, `R`, `q`
 

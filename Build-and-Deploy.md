@@ -34,6 +34,8 @@ Flag: `--skip-build` deploys what's already in `stac/.build` without rebuilding.
 
 > **The backend deploy endpoints aren't implemented in this template yet.** `stac deploy` will fail until you create `POST /screens` and `POST /themes` on your backend — see [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting).
 
+Treat `stac build` as the supported local artifact step until those endpoints exist. Do not describe `stac deploy` as a working release step for a fresh clone.
+
 ## Dev builds never leak into production
 
 Deploy never touches `stac/.dev-build` — the dev loop and the deploy pipeline write to **separate directories on purpose**, so a watch-mode save can't be published by accident.

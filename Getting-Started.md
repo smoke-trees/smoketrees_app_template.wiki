@@ -25,6 +25,8 @@ Run the example entrypoint with:
 flutter run -t example/lib/main.dart
 ```
 
+Use `fvm flutter` instead of `flutter` when you want to enforce the version pinned in `.fvmrc`.
+
 The `stac` package itself is pulled from **Git, not pub.dev** (see `pubspec.yaml`):
 
 ```yaml
@@ -74,6 +76,13 @@ stac watch
 ```
 
 That's the whole setup. Local dev routing is **on by default** — no flag needed. See [Development Workflow](Development-Workflow) for daily usage.
+
+## Next steps for extending the template
+
+- Add a reusable Flutter widget directly under `lib/shared/`.
+- Add a reusable server-driven widget with `dart run create_stac_parser.dart`; see [Custom Widgets](Custom-Widgets).
+- Add typed server-driven behavior with `dart run create_stac_action.dart`; see [Custom Actions](Custom-Actions).
+- Add a product screen under `stac/` and register its native route in `example/lib/app/app_pages.dart`.
 
 ## Next steps
 

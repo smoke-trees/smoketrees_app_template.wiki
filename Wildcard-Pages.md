@@ -26,7 +26,7 @@ return CustomErrorCard(error: 'No widgets added or argumentIndex is null');
 The DSL side stays flat — one file per sub-page, composed into the map:
 
 ```dart
-// stac/example/wildcard_page/wildcard_page.dart
+// stac/wildcard_page/wildcard_page.dart
 @StacScreen(screenName: "wildcard_page")
 StacWidget wildcardPage() =>
     WildcardPageModel(children: {'page1': page1(), 'page2': page2()});
@@ -56,7 +56,7 @@ The failure shows up as a blank/error page after deploy — the worst place to f
 `StWildcardPageNavAction` removes the choice. The key is written once inside the action, `wildcardPage` is a **required typed field**, and the navigation style is an **enum** instead of a hand-assembled `arguments` map:
 
 ```dart
-// stac/example/wildcard_page/pages/page1.dart
+// stac/wildcard_page/pages/page1.dart
 onPressed: StWildcardPageNavAction(
   navigationType: WildcardPageNavType.push,
   wildcardPage: 'page2',
@@ -80,21 +80,21 @@ The destination route is hardcoded to `'wildcard_page'` in the parser — delibe
 
 | File | Role |
 |---|---|
-| `example/lib/stac_runtime/widgets/layout/wildcard_page/wildcard_page.dart` | `WildcardPageModel` — `@JsonSerializable`, type `st_wildcard_page`, holds `Map<String, StacWidget> children`. |
-| `example/lib/stac_runtime/widgets/layout/wildcard_page/wildcard_page_parser.dart` | `WildcardPageParser` — picks the child from `arguments['wildcardPage']`. |
-| `example/lib/stac_runtime/actions/wildcard_page_nav/st_wildcard_page_nav.dart` | `StWildcardPageNavAction` + `WildcardPageNavType` — `@JsonSerializable`, actionType `wildcard_page_nav`. |
-| `example/lib/stac_runtime/actions/wildcard_page_nav/st_wildcard_page_nav_parser.dart` | `StWildcardPageNavActionParser` — maps the enum to a `StacNavigateAction` and dispatches. |
-| `stac/example/wildcard_page/wildcard_page.dart` | DSL entry, `@StacScreen(screenName: "wildcard_page")`. |
-| `stac/example/wildcard_page/pages/*.dart` | One unannotated builder per sub-page. |
+| `lib/stac_runtime/widgets/layout/wildcard_page/wildcard_page.dart` | `WildcardPageModel` — `@JsonSerializable`, type `st_wildcard_page`, holds `Map<String, StacWidget> children`. |
+| `lib/stac_runtime/widgets/layout/wildcard_page/wildcard_page_parser.dart` | `WildcardPageParser` — picks the child from `arguments['wildcardPage']`. |
+| `lib/stac_runtime/actions/wildcard_page_nav/st_wildcard_page_nav.dart` | `StWildcardPageNavAction` + `WildcardPageNavType` — `@JsonSerializable`, actionType `wildcard_page_nav`. |
+| `lib/stac_runtime/actions/wildcard_page_nav/st_wildcard_page_nav_parser.dart` | `StWildcardPageNavActionParser` — maps the enum to a `StacNavigateAction` and dispatches. |
+| `stac/wildcard_page/wildcard_page.dart` | DSL entry, `@StacScreen(screenName: "wildcard_page")`. |
+| `stac/wildcard_page/pages/*.dart` | One unannotated builder per sub-page. |
 
-Both parsers are registered in `example/lib/stac_runtime/stac_registry.dart` (`WildcardPageParser()` in `parsers`, `StWildcardPageNavActionParser()` in `actionParsers`).
+Both parsers are registered in `lib/stac_runtime/stac_registry.dart` (`WildcardPageParser()` in `parsers`, `StWildcardPageNavActionParser()` in `actionParsers`).
 
 ## Adding a sub-page
 
-1. Create `stac/example/wildcard_page/pages/<name>.dart` returning a `StacWidget` (no annotation — it's a helper, not a screen).
+1. Create `stac/wildcard_page/pages/<name>.dart` returning a `StacWidget` (no annotation — it's a helper, not a screen).
 2. Add it to the map in `wildcard_page.dart`: `'<name>': <name>()`.
 3. Navigate to it with `StWildcardPageNavAction(wildcardPage: '<name>')`.
-4. `stac build && stac deploy` — or just save, if the watch session is running.
+4. Run `stac build`; deploy only after your backend upload endpoints are configured, or just save if the watch session is running.
 
 Only step 4 reaches production. Steps 1–3 are DSL, so nothing here needs an app release.
 

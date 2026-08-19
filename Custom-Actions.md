@@ -1,19 +1,20 @@
 # Custom Actions (Scaffolding a Stac Action)
 
-Actions follow the same model + `.g.dart` + parser pattern as widgets, but under **root `lib/stac_runtime/actions/`**. `create_stac_action.sh` scaffolds the trio, exports them from the barrel, and registers the parser in the `actionParsers` list.
+Use a typed custom action when behavior must be triggerable from server-driven JSON as well as from Dart DSL. Actions follow the same **model + `.g.dart` + parser** pattern as widgets, but live under `lib/stac_runtime/actions/`.
 
 ## Usage
 
+Run this from the repository root:
+
 ```sh
-# from the repository root
-./create_stac_action.sh <Name> [category] [subdir...]
+dart run create_stac_action.dart <Name> [category] [subdir...]
 ```
 
 ### Examples
 
 ```sh
-./create_stac_action.sh SubmitOrder               # → lib/stac_runtime/actions/actions/submit_order/
-./create_stac_action.sh SubmitOrder checkout      # → lib/stac_runtime/actions/checkout/submit_order/
+dart run create_stac_action.dart SubmitOrder               # -> lib/stac_runtime/actions/actions/submit_order/
+dart run create_stac_action.dart SubmitOrder checkout      # -> lib/stac_runtime/actions/checkout/submit_order/
 ```
 
 ## What it creates
@@ -22,34 +23,113 @@ Actions follow the same model + `.g.dart` + parser pattern as widgets, but under
 |---|---|
 | `st_<snake>_action.dart` | `@JsonSerializable` `StacAction` model with an `actionType` getter. |
 | `st_<snake>_action_parser.dart` | `StacActionParser<St<Name>Action>` with an `onCall` placeholder. |
-| `st_<snake>_action.g.dart` | Generated-code header; `build_runner` fills it in. |
+| `st_<snake>_action.g.dart` | Generated serialization code. Never edit it manually. |
 
-Mirroring `lib/stac_runtime/actions/wildcard_page_nav/`, the generated model extends `StacAction` and the parser extends `StacActionParser<St<Name>Action>`. Dispatch through `Stac.onCallFromJson` (as `StWildcardPageNavActionParser` does) so behavior is identical whether the action is triggered from JSON or from imperative Dart code.
+The generator also:
 
-## What it does automatically
+1. Exports the model and parser from `lib/smoketrees_app_template.dart`.
+2. Adds `St<Name>ActionParser()` to `actionParsers` in `lib/stac_runtime/stac_registry.dart`.
+3. Runs `fvm dart run build_runner build --delete-conflicting-outputs` when FVM is available.
 
-1. Exports both files from the barrel.
-2. Registers the parser in the `actionParsers` list in `lib/stac_runtime/stac_registry.dart`.
-3. Runs `build_runner` to generate the real `.g.dart`.
+## Worked example: open a profile
 
-## After scaffolding
+Generate the action skeleton:
 
-1. Fill in the model's fields.
-2. Implement the `onCall` body in the parser.
-3. Run `build_runner` again after any later model change.
+```sh
+dart run create_stac_action.dart OpenProfile navigation
+```
 
-See `lib/stac_runtime/actions/wildcard_page_nav/` for a complete reference implementation — it's also documented in depth on the [Wildcard Pages](Wildcard-Pages) page.
+The generated class is `StOpenProfileAction`, its JSON `actionType` is `open_profile`, and its files are under `lib/stac_runtime/actions/navigation/open_profile/`.
 
-## The two action mechanisms in this repo
+Add typed data to the model:
 
-This template actually has **two** coexisting ways to wire up behavior:
+```dart
+@JsonSerializable(explicitToJson: true)
+class StOpenProfileAction extends StacAction {
+  const StOpenProfileAction({required this.userId});
 
-1. **Proper `StacActionParser`s** — under `example/lib/stac_runtime/actions/` (`to_do/{delete,reorder,toggle}`, `wildcard_page_nav/`). This is what `create_stac_action.sh` scaffolds.
-2. **`action_registry.dart`** — a string-keyed callback map (`hello_world`, `back_profile_test_page`, `go_to_tab_1`) used by `StMainButton` via an `actionKey` string. Simpler, but untyped and not code-generated.
+  final String userId;
 
-Prefer the typed `StacActionParser` route for anything beyond a trivial one-off callback.
+  @override
+  String get actionType => 'open_profile';
+
+  factory StOpenProfileAction.fromJson(Map<String, dynamic> json) =>
+      _$StOpenProfileActionFromJson(json);
+
+  @override
+  Map<String, dynamic> toJson() => _$StOpenProfileActionToJson(this);
+}
+```
+
+Implement `onCall` in the parser. Dispatch the resulting built-in action through `Stac.onCallFromJson` so JSON-triggered and Dart-triggered actions use the same runtime pipeline:
+
+```dart
+class StOpenProfileActionParser
+    extends StacActionParser<StOpenProfileAction> {
+  const StOpenProfileActionParser();
+
+  @override
+  String get actionType => 'open_profile';
+
+  @override
+  StOpenProfileAction getModel(Map<String, dynamic> json) =>
+      StOpenProfileAction.fromJson(json);
+
+  @override
+  Future<void> onCall(
+    BuildContext context,
+    StOpenProfileAction action,
+  ) async {
+    final navigate = StacNavigator.pushStac(
+      'profile',
+      arguments: {'userId': action.userId},
+    );
+    await Stac.onCallFromJson(navigate.toJson(), context);
+  }
+}
+```
+
+Use it from a server-driven button:
+
+```dart
+StMainButton(
+  title: 'Open profile',
+  onPressed: StOpenProfileAction(userId: userId),
+)
+```
+
+The final flow is:
+
+1. The DSL creates a typed action.
+2. `stac build` serializes it with `actionType: "open_profile"`.
+3. The runtime resolves that value through `StOpenProfileActionParser`.
+4. The parser performs the application behavior through the Stac action pipeline.
+
+## Finish the registration
+
+After scaffolding:
+
+1. Add required, typed fields to the model.
+2. Implement `onCall` in the parser. Keep network and application services in the app layer; the parser should translate the Stac action into those services.
+3. Confirm `StOpenProfileActionParser()` is in the `actionParsers` list passed to `Stac.initialize`. An export alone does not register an action.
+4. Regenerate serialization:
+
+```sh
+fvm dart run build_runner build --delete-conflicting-outputs
+```
+
+## Two action mechanisms
+
+This template contains two ways to wire behavior:
+
+1. **Typed `StacActionParser`s**, under `lib/stac_runtime/actions/` and the reference app's action modules. Use this for reusable or server-driven behavior.
+2. **String-keyed callbacks**, such as `action_registry.dart` and `StMainButton.actionKey`. Use this only for simple, app-local callbacks that do not need typed JSON data.
+
+Prefer a typed action for API calls, form submissions, navigation with arguments, dialogs, analytics, and behavior shared by multiple screens.
+
+See `lib/stac_runtime/actions/wildcard_page_nav/` for a complete production example.
 
 ## Related pages
 
-- [Custom Widgets](Custom-Widgets) — the equivalent scaffold for layout instead of behavior
-- [Wildcard Pages](Wildcard-Pages) — a fully worked example of a custom action (`StWildcardPageNavAction`)
+- [Custom Widgets](Custom-Widgets) — the equivalent scaffold for layout
+- [Wildcard Pages](Wildcard-Pages) — a complete custom action example

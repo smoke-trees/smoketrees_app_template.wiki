@@ -38,6 +38,20 @@ It tracks `main`, not a tag or commit. `flutter pub get` months from now may res
 
 Passing a `wildcardPage` string that isn't a key in the children map renders `CustomErrorCard`, not a crash — because the key is only validated against the map at runtime. See [Wildcard Pages](Wildcard-Pages) for the full explanation and how the typed `StWildcardPageNavAction` avoids the three most common ways to trigger this.
 
+## A parser or action export is not enough
+
+The generator updates both the barrel export and the registry, but manual changes often update only the export. `Stac.initialize` can resolve a widget only when its parser is present in `parsers`, and can resolve an action only when its parser is present in `actionParsers`.
+
+Check these items in order:
+
+1. The model's `type` or action's `actionType` exactly matches the parser.
+2. The generated `.g.dart` file exists and is current.
+3. The model and parser are exported from the barrel.
+4. The parser is in `parsers` or `actionParsers` passed to `Stac.initialize`.
+5. The changed screen was rebuilt by `stac build` or the active watch session.
+
+The generated `.g.dart` files should not be edited manually. Run `fvm dart run build_runner build --delete-conflicting-outputs` after changing a model.
+
 ## No-op edits don't trigger a reload
 
 If a screen edit produces byte-identical JSON to what's already built, the watcher won't print a rebuild line or trigger a reload — the manifest hash gate suppresses no-op reloads. This is intentional, not a bug. Press `r` to force a reload anyway.
@@ -47,3 +61,5 @@ If a screen edit produces byte-identical JSON to what's already built, the watch
 - [Development Workflow](Development-Workflow)
 - [Runtime Routing](Runtime-Routing)
 - [Wildcard Pages](Wildcard-Pages)
+- [Custom Widgets](Custom-Widgets)
+- [Custom Actions](Custom-Actions)

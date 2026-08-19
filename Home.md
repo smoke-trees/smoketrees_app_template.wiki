@@ -1,14 +1,14 @@
 # smoketrees_app_template Wiki
 
-A **Stac** (Server-Driven UI) Flutter template. Reusable common widgets live in `lib/shared/`, the runnable application lives in `example/lib/`, and screen layouts live as Dart DSL files under `stac/example/`.
+A **Stac** (Server-Driven UI) Flutter template. Reusable common widgets and Stac runtime primitives live in `lib/`, the runnable reference application lives in `example/lib/`, and screen layouts live as Dart DSL files under `stac/`.
 
 Stac lets you ship a Dart DSL description of a screen, compile it to JSON, and serve that JSON to the app at runtime — so new screens, layout tweaks, and copy changes can go out without an app store release.
 
 ## Use cases
 
-This template is built for teams that move UI decisions to the backend. Everything below ships with a `stac build && stac deploy` — no app store submission:
+This template is built for teams that move UI decisions to the backend. Screens and themes can be compiled locally with `stac build`; deployment is not configured until the backend upload endpoints are provided. Once configured, server-driven layout changes do not require an app store submission:
 
-- **Content-heavy apps** — news, e-commerce, and marketplace apps where layouts, product pages, and landing screens change frequently. Edit the screen DSL under `stac/example/` and deploy.
+- **Content-heavy apps** — news, e-commerce, and marketplace apps where layouts, product pages, and landing screens change frequently. Edit the screen DSL under `stac/` and build it.
 - **Marketing & promotions** — swap banners, feature cards, and offers on the fly, and run timed campaigns from the server. The [`wildcard_page`](Wildcard-Pages) route exists exactly for this: a sale or campaign page can be live this week and gone next week with no app update.
 - **Personalization** — render different layouts per user segment, region, or device from a single codebase. Screens ship as JSON, so the backend picks which variant to serve per request.
 - **A/B testing** — experiment with variants of a screen or theme and measure engagement without shipping new builds. The watch loop's hot-reload and theme hot-restart make iterating on variants fast.
@@ -40,12 +40,12 @@ smoketrees_app_template/
 ├── stac/            # Stac DSL — screens & themes as Dart
 ├── lib/              # Reusable Flutter widgets, Stac parsers/models, themes
 ├── example/           # Runnable app, routes, features, backend integration
-├── create_stac_parser.sh
-├── create_stac_action.sh
+├── create_stac_parser.dart
+├── create_stac_action.dart
 └── pubspec.yaml
 ```
 
-> **Only delete the `example/` folder if you're not using any of its custom widgets.** It is not just a sample app: it contains dozens of reusable widgets under `example/lib/shared/` plus the example Stac models, parsers, and actions under `example/lib/stac_runtime/` and `example/lib/features/`. The runnable app, routes, and backend integration also live there. If your project still depends on any of them, removing it breaks the app, the watch loop, and the deploy pipeline.
+> **The `example/` folder is the reference app.** It contains runnable routes, features, backend integration, and examples of app-level models, parsers, and actions. Keep or replace it as a unit when turning the template into an application.
 
 ## Repository
 
