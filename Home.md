@@ -47,6 +47,8 @@ smoketrees_app_template/
 ```
 
 > **The `example/` folder is the reference app.** It contains runnable routes, features, backend integration, and examples of app-level models, parsers, and actions. Keep or replace it as a unit when turning the template into an application.
+>
+> **Note:** `example/` has its own `stac/lib/` and `lib/` directories, separate from the top-level ones shown above. `stac watch`/`stac build` resolve `stac/`+`lib/` relative to wherever you run them, so working on the reference app's screens means running those commands from inside `example/` — see [Getting Started](Getting-Started) and [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting#stac-watch-and-stac-build-target-the-repo-root-by-default).
 
 ## Repository
 

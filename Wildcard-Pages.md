@@ -26,7 +26,7 @@ return CustomErrorCard(error: 'No widgets added or argumentIndex is null');
 The DSL side stays flat — one file per sub-page, composed into the map:
 
 ```dart
-// stac/wildcard_page/wildcard_page.dart
+// example/stac/lib/wildcard_page/wildcard_page.dart
 @StacScreen(screenName: "wildcard_page")
 StacWidget wildcardPage() =>
     WildcardPageModel(children: {'page1': page1(), 'page2': page2()});
@@ -56,7 +56,7 @@ The failure shows up as a blank/error page when the generated screen is consumed
 `StWildcardPageNavAction` removes the choice. The key is written once inside the action, `wildcardPage` is a **required typed field**, and the navigation style is an **enum** instead of a hand-assembled `arguments` map:
 
 ```dart
-// stac/wildcard_page/pages/page1.dart
+// example/stac/lib/wildcard_page/pages/page1.dart
 onPressed: StWildcardPageNavAction(
   navigationType: WildcardPageNavType.push,
   wildcardPage: 'page2',
@@ -84,17 +84,17 @@ The destination route is hardcoded to `'wildcard_page'` in the parser — delibe
 | `lib/stac_runtime/widgets/layout/wildcard_page/wildcard_page_parser.dart` | `WildcardPageParser` — picks the child from `arguments['wildcardPage']`. |
 | `lib/stac_runtime/actions/wildcard_page_nav/st_wildcard_page_nav.dart` | `StWildcardPageNavAction` + `WildcardPageNavType` — `@JsonSerializable`, actionType `wildcard_page_nav`. |
 | `lib/stac_runtime/actions/wildcard_page_nav/st_wildcard_page_nav_parser.dart` | `StWildcardPageNavActionParser` — maps the enum to a `StacNavigateAction` and dispatches. |
-| `stac/wildcard_page/wildcard_page.dart` | DSL entry, `@StacScreen(screenName: "wildcard_page")`. |
-| `stac/wildcard_page/pages/*.dart` | One unannotated builder per sub-page. |
+| `example/stac/lib/wildcard_page/wildcard_page.dart` | DSL entry, `@StacScreen(screenName: "wildcard_page")`. |
+| `example/stac/lib/wildcard_page/pages/*.dart` | One unannotated builder per sub-page. |
 
 Both parsers are registered in `lib/stac_runtime/stac_registry.dart` (`WildcardPageParser()` in `parsers`, `StWildcardPageNavActionParser()` in `actionParsers`).
 
 ## Adding a sub-page
 
-1. Create `stac/wildcard_page/pages/<name>.dart` returning a `StacWidget` (no annotation — it's a helper, not a screen).
+1. Create `example/stac/lib/wildcard_page/pages/<name>.dart` returning a `StacWidget` (no annotation — it's a helper, not a screen).
 2. Add it to the map in `wildcard_page.dart`: `'<name>': <name>()`.
 3. Navigate to it with `StWildcardPageNavAction(wildcardPage: '<name>')`.
-4. Run `stac build`, or just save if the watch session is running. Backend delivery is not configured yet.
+4. Run `stac build` (or `stac watch`) **from inside `example/`** — from the repo root neither command will see this file. Backend delivery is not configured yet.
 
 Only step 4 reaches production. Steps 1–3 are DSL, so nothing here needs an app release.
 

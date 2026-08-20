@@ -10,7 +10,7 @@ Run from the repository root:
 stac build
 ```
 
-The CLI scans `stac/` for `@StacScreen` and `@StacThemeRef` entries, compiles them into JSON, and writes the artifacts under **`stac/.build/`**. Use this to inspect or validate the generated screen/theme payloads locally.
+The CLI scans `stac/` (relative to the current directory) for `@StacScreen` and `@StacThemeRef` entries, compiles them into JSON, and writes the artifacts under **`stac/.build/`**. Run from the repo root, this only picks up the root-level `stac/lib/hello_world.dart` sample — the reference app's screens live under `example/stac/lib/`. To build those, either run `stac build --project example` from the repo root, or `cd example && stac build`. Use this to inspect or validate the generated screen/theme payloads locally.
 
 The `--validate` flag is accepted but is currently a no-op:
 

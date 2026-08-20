@@ -23,9 +23,11 @@
 | `--description <d>` | `project create` | Set a description for the cloud project. |
 | `-v`, `--verbose` | global | Verbose logging for any command. |
 
+`build --project <dir>` is the only way to point either command at a non-default project — `watch` has **no equivalent flag**. To build or watch the reference app under `example/`, either run `stac build --project example`, or `cd example` first and run the bare command (required for `watch`). See [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting#stac-watch-and-stac-build-target-the-repo-root-by-default).
+
 ## Watch flags
 
-`stac watch --port/--host/--device/--no-app/--no-dev` — see [Development Workflow](Development-Workflow#options) for the full table.
+`stac watch --port/--host/--device/--no-app/--no-dev` — see [Development Workflow](Development-Workflow#options) for the full table. No `--project` flag exists for `watch`.
 
 ## Generator commands
 

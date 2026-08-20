@@ -47,17 +47,19 @@ smoketrees_app_template/
 
 ## Example: screens already built in `example/`
 
+All paths below are relative to the repo root and live under `example/stac/lib/` — **not** the top-level `stac/lib/`, which currently only contains the `hello_world` sample. Because `stac watch`/`stac build` resolve `stac/` relative to the current directory (see [Getting Started](Getting-Started) and [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting#stac-watch-and-stac-build-target-the-repo-root-by-default)), you need to be inside `example/` for the CLI to see any of these:
+
 | Screen | DSL entry file | Notes |
 |---|---|---|
-| `splash_page` | `stac/st_splash_page.dart` | Home route. Waits ~5s, then routes to `sign_in` or `bottom_navigation` depending on whether a user is in Hive. |
-| `sign_in` | `stac/auth/st_sign_in_page.dart` | Thin wrapper returning `SignInModel`; the real form is `example/lib/features/auth/sign_in/sign_in_page.dart` → `/user/sign-in`. |
-| `sign_up` | `stac/auth/st_sign_up_page.dart` | `/user/sign-up`; reads tokens from a nested `result.tokens`. |
-| `bottom_navigation` | `stac/bottom_navigation/st_bottom_navigation_bar.dart` | 5-tab shell (`StCustomBottomBar` + `StPageView`). Tab 2 is the DSL showcase: reorderable to-do list with swipe actions, animations, conditional styling. |
-| `wildcard_page` | `stac/wildcard_page/wildcard_page.dart` | One route hosting many sub-pages, selected at runtime by a `wildcardPage` argument. See [Wildcard Pages](Wildcard-Pages). |
-| `profile_test_page` | `stac/test page/profile_test_page.dart` | Placeholder. |
-| `main_theme` (theme) | `stac/st_theme.dart` | App theme. Editing it forces a hot restart. |
+| `splash_page` | `example/stac/lib/st_splash_page.dart` | Home route. Waits ~5s, then routes to `sign_in` or `bottom_navigation` depending on whether a user is in Hive. |
+| `sign_in` | `example/stac/lib/auth/st_sign_in_page.dart` | Thin wrapper returning `SignInModel`; the real form is `example/lib/features/auth/sign_in/sign_in_page.dart` → `/user/sign-in`. |
+| `sign_up` | `example/stac/lib/auth/st_sign_up_page.dart` | `/user/sign-up`; reads tokens from a nested `result.tokens`. |
+| `bottom_navigation` | `example/stac/lib/bottom_navigation/st_bottom_navigation_bar.dart` | 5-tab shell (`StCustomBottomBar` + `StPageView`). Tab 2 is the DSL showcase: reorderable to-do list with swipe actions, animations, conditional styling. |
+| `wildcard_page` | `example/stac/lib/wildcard_page/wildcard_page.dart` | One route hosting many sub-pages, selected at runtime by a `wildcardPage` argument. See [Wildcard Pages](Wildcard-Pages). |
+| `profile_test_page` | `example/stac/lib/test page/profile_test_page.dart` | Placeholder. |
+| `main_theme` (theme) | `example/stac/lib/st_theme.dart` | App theme. Editing it forces a hot restart. |
 
-`stac/hello_world.dart`, `stac/bottom_navigation/st_to_do_list_view.dart`, and `stac/wildcard_page/pages/*.dart` carry no `@StacScreen`/`@StacThemeRef` annotation — they're composition helpers inlined into their parent screen, so they don't produce JSON of their own.
+`example/stac/lib/hello_world.dart`, `example/stac/lib/bottom_navigation/st_to_do_list_view.dart`, and `example/stac/lib/wildcard_page/pages/*.dart` carry no `@StacScreen`/`@StacThemeRef` annotation — they're composition helpers inlined into their parent screen, so they don't produce JSON of their own.
 
 Screen JSON ships over the air, but **route names do not** — every reachable route still has to exist in `example/lib/app/app_pages.dart`:
 

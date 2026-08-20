@@ -33,6 +33,27 @@ The watch server defaults to port `8090`, but `urls.dart`'s `STAC_DEV_PORT` fall
 
 Editing `st_theme.dart` is a slower edit cycle than editing a screen, because themes are memoized at `Stac.initialize` time and require a full hot restart to re-resolve. See [Development Workflow](Development-Workflow).
 
+## `stac watch` and `stac build` target the repo root by default
+
+Both commands resolve `stac/` and `lib/` relative to the **current working directory**, not a fixed project root. `stac build` accepts `--project <dir>` to point elsewhere; `stac watch` has **no such flag**.
+
+The repo has two `stac/` directories: the top-level `stac/lib/` (only the `hello_world` sample right now) and `example/stac/lib/` (the full reference app — `splash_page`, `sign_in`, `bottom_navigation`, `wildcard_page`, etc.). Run either command from the repo root and it will silently only ever build `hello_world` — no error, no warning, just no reference-app screens rebuilding.
+
+**Fix:** work on the reference app from inside `example/`:
+
+```sh
+cd example
+stac watch
+```
+
+or, for a one-off build:
+
+```sh
+stac build --project example
+```
+
+## Unpinned `stac` Git dependency
+
 It tracks `main`, not a tag or commit. `flutter pub get` months from now may resolve a different Stac version than what you're developing against today. **Pin a commit SHA** if you need reproducible builds.
 
 ## A wrong `wildcardPage` value fails silently on screen

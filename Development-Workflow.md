@@ -10,6 +10,13 @@
 stac watch
 ```
 
+`stac watch` has no `--project` flag — it always resolves `stac/` and `lib/` relative to wherever you run it. To work on the reference app's screens (the ones documented below), run it from inside `example/`, not the repo root:
+
+```sh
+cd example
+stac watch
+```
+
 ## What it does on startup
 
 1. Reads the build ledger `.stac/manifest.json`.
@@ -61,7 +68,7 @@ fvm flutter run --dart-define=STAC_LOCAL_DEV=true \
 
 ## Editing a screen (example)
 
-Open the reference DSL entry under `stac/`, for example `stac/st_splash_page.dart`:
+Open the reference DSL entry under `example/stac/lib/`, for example `example/stac/lib/st_splash_page.dart`:
 
 ```dart
 import 'package:stac/stac_core.dart';

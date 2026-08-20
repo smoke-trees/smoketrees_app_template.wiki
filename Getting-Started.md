@@ -79,9 +79,14 @@ The first screen is `splash_page`, which auto-routes after ~5s to `sign_in` (no 
 
 ### 5. Start the watch session
 
+`stac watch` resolves `stac/` and `lib/` relative to your **current directory** — it has no `--project` flag. The reference screens (`splash_page`, `sign_in`, etc.) live under `example/stac/lib/`, not the repo-root `stac/lib/` (which only has `hello_world.dart`). To watch the reference app, run the command from inside `example/`:
+
 ```sh
+cd example
 stac watch
 ```
+
+Running `stac watch` from the repo root instead will start successfully but will only ever build `hello_world` — it silently won't see any reference-app screen changes. See [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting#stac-watch-and-stac-build-target-the-repo-root-by-default) for the full explanation.
 
 That's the whole setup. Local dev routing is **on by default** — no flag needed. See [Development Workflow](Development-Workflow) for daily usage.
 
