@@ -1,54 +1,87 @@
 # smoketrees_app_template Wiki
 
-A **Stac** (Server-Driven UI) Flutter template. Reusable common widgets and Stac runtime primitives live in `lib/`, the runnable reference application lives in `example/lib/`, and screen layouts live as Dart DSL files under `stac/`.
+A **Mason template** for adding [st_sdui](https://github.com/smoke-trees/st_sdui) Server-Driven UI (SDUI) infrastructure to a Flutter application.
 
-Stac lets you ship a Dart DSL description of a screen, compile it to JSON, and serve that JSON to the app at runtime — so new screens, layout tweaks, and copy changes can go out without an app store release.
+st_sdui lets you define screens with a Dart DSL, compile them to JSON, deliver them from a server, and render them as native Flutter widgets at runtime. This makes it possible to update layouts, run experiments, personalize screens, and launch campaigns without submitting a new app-store build.
+
+## What This Template Includes
+
+- Stac initialization and parser registration (`lib/default_stac_options.dart`, `lib/stac_runtime/stac_registry.dart`)
+- A starter `hello_world` Stac screen under `stac/lib/`
+- Custom widget and action parser examples
+- Parser and action scaffolding scripts (`create_stac_parser.dart`, `create_stac_action.dart`)
+- Networking, storage, theming, and shared-widget foundations
+- Optional example screens, network code, and Firebase dependencies (Mason prompts)
+- Git-based st_sdui package configuration (`stac` + `dependency_overrides`)
+- Local development through `stac watch` and Tailscale Funnel
+
+The template **adds files to an existing Flutter project**. It does not replace the project's `android/`, `ios/`, `web/`, or other platform directories.
 
 ## Use cases
 
-This template is built for teams that move UI decisions to the backend. Screens and themes can be compiled locally with `stac build`; deployment is not configured until the backend upload endpoints are provided. Once configured, server-driven layout changes do not require an app store submission:
-
-- **Content-heavy apps** — news, e-commerce, and marketplace apps where layouts, product pages, and landing screens change frequently. Edit the screen DSL under `stac/` and build it.
-- **Marketing & promotions** — swap banners, feature cards, and offers on the fly, and run timed campaigns from the server. The [`wildcard_page`](Wildcard-Pages) route exists exactly for this: a sale or campaign page can be live this week and gone next week with no app update.
-- **Personalization** — render different layouts per user segment, region, or device from a single codebase. Screens ship as JSON, so the backend picks which variant to serve per request.
-- **A/B testing** — experiment with variants of a screen or theme and measure engagement without shipping new builds. The watch loop's hot-reload and theme hot-restart make iterating on variants fast.
-- **Operational dashboards & admin tools** — update forms, tables, and workflows as business logic evolves, without re-submitting to the app store.
-- **Onboarding & feature flags** — roll out new screens gradually, or tailor onboarding flows per market. Routing is data-driven: `splash_page` decides between `sign_in` and `bottom_navigation` at runtime.
-- **White-labeling** — reuse one Flutter binary across brands by driving logos, colors, and themes from the server. `main_theme` (`@StacThemeRef`) can be swapped server-side; editing it just costs a hot restart in the dev loop.
-- **Rapid prototyping** — validate UI ideas in a running app by changing Dart source and hot-reloading via the dev server. See [Development Workflow](Development-Workflow).
+- **Content-heavy apps** — news, e-commerce, marketplace screens that change frequently
+- **Marketing & promotions** — swap banners, offers, and timed campaigns from the server
+- **Personalization** — render different layouts per segment/region from one codebase
+- **A/B testing** — experiment with screen variants without shipping builds
+- **Onboarding & feature flags** — server-controlled rollout and flows
+- **Operational dashboards & admin tools** — update forms/workflows as business logic evolves
+- **White-labeling** — drive logos, colors, themes from the server
+- **Rapid prototyping** — validate UI in a running app with `stac watch` hot-reload
 
 ## Where to start
 
 | I want to... | Go to |
 |---|---|
-| Clone the repo and get it running | [Getting Started](Getting-Started) |
-| Understand package and dependency definitions | [Package Configuration](Package-Configuration) |
+| Install prerequisites and generate the template | [Getting Started](Getting-Started) |
+| Understand package and Git dependency setup | [Package Configuration](Package-Configuration) |
 | Understand how the folders fit together | [Project Structure](Project-Structure) |
-| Run the local hot-reload loop day to day | [Development Workflow](Development-Workflow) |
-| See what screens already exist | [Project Structure](Project-Structure#example-screens-already-built-in-example) |
+| Initialize Stac and write a screen | [Project Structure](Project-Structure#initialize-stac) |
+| Run the local hot-reload loop with Tailscale | [Development Workflow](Development-Workflow) |
 | Add a new server-driven widget | [Custom Widgets](Custom-Widgets) |
 | Add a new server-driven action | [Custom Actions](Custom-Actions) |
 | Ship a new page without an app release | [Wildcard Pages](Wildcard-Pages) |
-| Understand `backendUrl` vs `stacBaseUrl` | [Runtime Routing](Runtime-Routing) |
-| Compile screen/theme JSON locally | [Build & Deploy](Build-and-Deploy) |
+| Understand local vs backend routing | [Runtime Routing](Runtime-Routing) |
+| Build and deploy JSON | [Build & Deploy](Build-and-Deploy) |
 | Look up a `stac` command or flag | [CLI Reference](CLI-Reference) |
 | Debug something that's gone wrong | [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting) |
 
 ## Repository at a glance
 
 ```
-smoketrees_app_template/
-├── stac/            # Stac DSL — screens & themes as Dart
-├── lib/              # Reusable Flutter widgets, Stac parsers/models, themes
-├── example/           # Runnable app, routes, features, backend integration
+smoketrees_app_template/          # Mason brick root
+├── __brick__/                    # Template files copied by mason make
+├── hooks/                        # pre_gen / post_gen (flutter pub get, build_runner, stac build)
+├── brick.yaml                    # Mason brick definition
+├── lib/                          # Reusable runtime (also templated into generated project)
+├── stac/                         # DSL screens & themes
 ├── create_stac_parser.dart
 ├── create_stac_action.dart
 └── pubspec.yaml
 ```
 
-> **The `example/` folder is the reference app.** It contains runnable routes, features, backend integration, and examples of app-level models, parsers, and actions. Keep or replace it as a unit when turning the template into an application.
->
-> **Note:** `example/` has its own `stac/lib/` and `lib/` directories, separate from the top-level ones shown above. `stac watch`/`stac build` resolve `stac/`+`lib/` relative to wherever you run them, so working on the reference app's screens means running those commands from inside `example/` — see [Getting Started](Getting-Started) and [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting#stac-watch-and-stac-build-target-the-repo-root-by-default).
+Generated Flutter project (`mason make` output):
+
+```
+my_app/
+├── lib/
+│   ├── app/                     # Routes and bindings
+│   ├── core/                    # Networking, storage, services
+│   ├── shared/                  # Reusable Flutter widgets
+│   ├── stac_runtime/
+│   │   ├── actions/             # Custom Stac action models and parsers
+│   │   ├── widgets/             # Custom Stac widget models and parsers
+│   │   └── stac_registry.dart   # Runtime parser registration
+│   ├── default_stac_options.dart
+│   └── main.dart
+├── stac/
+│   ├── lib/                     # Dart DSL screens and themes
+│   ├── .build/                  # Output from stac build
+│   └── .dev-build/              # Output from stac watch
+├── create_stac_parser.dart
+└── create_stac_action.dart
+```
+
+> Do not edit `.build/`, `.dev-build/`, or generated `.g.dart` files manually.
 
 ## Repository
 

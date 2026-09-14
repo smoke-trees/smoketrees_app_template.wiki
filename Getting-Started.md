@@ -1,104 +1,151 @@
 # Getting Started
 
-This walks a new developer from a fresh clone to a running app with local hot-reload.
+This walks a new developer from prerequisites to a running Stac app generated from the Mason brick.
 
 ## Prerequisites
 
-| Tool | Notes |
-|---|---|
-| **Flutter 3.44.0** | Pinned by `.fvmrc`. Install via FVM: `fvm use` or `fvm install`. A plain Flutter SDK on `PATH` also works, but FVM keeps every `flutter`/`dart` call on the pinned version. |
-| **Dart SDK** | Ships with Flutter; the CLI targets `^3.8.1`. |
-| **A backend** | The app talks to a real backend over HTTP for data (auth, to-dos, settings). There is no mock backend in this repo — only screen/theme JSON is served locally. |
-| **A device or emulator** | Needed for the watch session's auto-launch. `flutter devices` to list them. |
+- Flutter and Dart installed
+- [Mason CLI](https://pub.dev/packages/mason_cli)
+- The stac CLI
+- Tailscale on the development computer when using `stac watch`
 
-## First-time setup
+Install Mason:
 
-### 1. Get the app's dependencies
-
-```sh
-flutter pub get
+```bash
+dart pub global activate mason_cli
 ```
 
-Run the example entrypoint with:
+Install the stac CLI directly from the st_sdui monorepo:
 
-```sh
-flutter run -t example/lib/main.dart
-```
-
-Use `fvm flutter` instead of `flutter` when you want to enforce the version pinned in `.fvmrc`.
-
-The `stac` package and its overridden support packages are pulled from the `smoke-trees/st_sdui` Git monorepo, not pub.dev. See [Package Configuration](Package-Configuration) for the full dependency and asset setup:
-
-```yaml
-dependencies:
-  stac:
-    git:
-      url: https://github.com/smoke-trees/st_sdui.git
-      ref: main
-      path: packages/stac
-
-dependency_overrides:
-  stac_core:
-    git:
-      url: https://github.com/smoke-trees/st_sdui.git
-      ref: main
-      path: packages/stac_core
-```
-
-> These entries track `main` unpinned. Running `flutter pub get` months from now may resolve a different Stac version. Pin one commit SHA consistently across the Stac Git entries if you need reproducible builds.
-
-### 2. Install the `stac` CLI (one time)
-
-**Required.** The CLI is a globally activated package pulled from the `st_sdui` monorepo — it is *not* a dependency of the root project, so step 1 does not resolve it:
-
-```sh
+```bash
 dart pub global activate --source git --git-path packages/stac_cli --git-ref main https://github.com/smoke-trees/st_sdui.git
 ```
 
-Verify the install with `stac --version`. If `stac` is not found on your `PATH`, add Dart's global executables directory: `%LOCALAPPDATA%\Pub\Cache\bin` on Windows, `$HOME/.pub-cache/bin` on macOS/Linux.
+Verify both tools:
 
-### 3. Point the app at your backend (one time)
-
-Open `example/lib/utils/urls.dart` and set:
-
-```dart
-static String backendUrl = "http://192.168.1.17:8080"; // your real backend
+```bash
+mason --version
+stac --version
+stac watch --help
 ```
 
-This file is not generated — it's yours to edit. There's a second URL behind a compile-time flag; see [Runtime Routing](Runtime-Routing).
+If `stac` is not found, add Dart's global executable directory to `PATH`:
 
-### 4. First run — confirm the app boots against the backend
-
-```sh
-fvm flutter run
+```text
+Windows: %LOCALAPPDATA%\Pub\Cache\bin
+macOS/Linux: $HOME/.pub-cache/bin
 ```
 
-A plain `flutter run` passes no `STAC_LOCAL_DEV`, so the app fetches **both** data and screen JSON from `backendUrl`. This isolates backend problems before adding the watch loop — a bad `backendUrl` otherwise surfaces as a blank splash screen or an auth error with no obvious cause.
+## Add the Template to a Flutter Project
 
-The first screen is `splash_page`, which auto-routes after ~5s to `sign_in` (no saved user) or `bottom_navigation` (user persisted in Hive).
+Create a project if needed:
 
-### 5. Start the watch session
-
-`stac watch` resolves `stac/` and `lib/` relative to your **current directory** — it has no `--project` flag. The reference screens (`splash_page`, `sign_in`, etc.) live under `example/stac/lib/`, not the repo-root `stac/lib/` (which only has `hello_world.dart`). To watch the reference app, run the command from inside `example/`:
-
-```sh
-cd example
-stac watch
+```bash
+flutter create my_app
+cd my_app
 ```
 
-Running `stac watch` from the repo root instead will start successfully but will only ever build `hello_world` — it silently won't see any reference-app screen changes. See [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting#stac-watch-and-stac-build-target-the-repo-root-by-default) for the full explanation.
+Initialize Mason in the Flutter project:
 
-That's the whole setup. Local dev routing is **on by default** — no flag needed. See [Development Workflow](Development-Workflow) for daily usage.
+```bash
+mason init
+```
 
-## Next steps for extending the template
+Add this brick from GitHub:
 
-- Understand package, dependency override, code-generation, and asset definitions: [Package Configuration](Package-Configuration)
-- Add a reusable Flutter widget directly under `lib/shared/`.
-- Add a reusable server-driven widget with `dart run create_stac_parser.dart`; see [Custom Widgets](Custom-Widgets).
-- Add typed server-driven behavior with `dart run create_stac_action.dart`; see [Custom Actions](Custom-Actions).
-- Add a product screen under `stac/` and register its native route in `example/lib/app/app_pages.dart`.
+```bash
+mason add smoketrees_app --git-url https://github.com/smoke-trees/smoketrees_app_template.git
+```
+
+For a local clone, use:
+
+```bash
+mason add smoketrees_app --path "/path/to/smoketrees_app_template"
+```
+
+Generate the files:
+
+```bash
+mason make smoketrees_app
+```
+
+Mason prompts for these values:
+
+| Option | Default | Purpose |
+|---|---|---|
+| Project name | `my_stac_app` | Dart package name used by `pubspec.yaml` and imports |
+| App description | `A Stac-powered Flutter application` | Package description |
+| Include example screens? | `false` | Adds reference screens for learning |
+| Include network layer? | `true` | Adds Dio networking and backend integration |
+| Include Firebase? | `false` | Adds Firebase messaging and notification dependencies |
+
+The post-generation hook (`hooks/post_gen/hook.dart:1`) runs `flutter pub get`, code generation (`dart run build_runner build --delete-conflicting-outputs`), and `stac build`. If the stac CLI was not available during generation, install it with the Git activation command above and run `stac build` manually.
+
+### iOS Setup
+
+After `mason make smoketrees_app`, update `ios/Podfile` for iOS. Ensure the platform is set to `15.0` and replace the Podfile contents with:
+
+```ruby
+platform :ios, '15.0'
+
+# CocoaPods analytics sends network stats synchronously affecting flutter build latency.
+ENV['COCOAPODS_DISABLE_STATS'] = 'true'
+
+project 'Runner', {
+  'Debug' => :debug,
+  'Profile' => :release,
+  'Release' => :release,
+}
+
+def flutter_root
+  generated_xcode_build_settings_path = File.expand_path(File.join('..', 'Flutter', 'Generated.xcconfig'), __FILE__)
+  unless File.exist?(generated_xcode_build_settings_path)
+    raise "#{generated_xcode_build_settings_path} must exist. If you're running pod install manually, make sure flutter pub get is executed first"
+  end
+
+  File.foreach(generated_xcode_build_settings_path) do |line|
+    matches = line.match(/FLUTTER_ROOT\=(.*)/)
+    return matches[1].strip if matches
+  end
+  raise "FLUTTER_ROOT not found in #{generated_xcode_build_settings_path}. Try deleting Generated.xcconfig, then run flutter pub get"
+end
+
+require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelper'), flutter_root)
+
+flutter_ios_podfile_setup
+
+target 'Runner' do
+  use_frameworks!
+
+  flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+  target 'RunnerTests' do
+    inherit! :search_paths
+  end
+end
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    flutter_additional_ios_build_settings(target)
+    target.build_configurations.each do |config|
+      if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 15.0
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+      end
+    end
+  end
+end
+```
+
+Then install pods:
+
+```bash
+cd ios
+pod install
+```
 
 ## Next steps
 
-- Understand how the repo is organized: [Project Structure](Project-Structure)
-- Learn the daily edit → hot-reload loop: [Development Workflow](Development-Workflow)
+- Understand how the generated project is organized: [Project Structure](Project-Structure)
+- Run the local hot-reload loop: [Development Workflow](Development-Workflow)
+- Understand package/Git overrides: [Package Configuration](Package-Configuration)
+- Add a custom widget: [Custom Widgets](Custom-Widgets)
+- Add a custom action: [Custom Actions](Custom-Actions)
