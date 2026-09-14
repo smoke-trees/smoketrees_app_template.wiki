@@ -1,20 +1,26 @@
 # Build & Deploy
 
+This page documents the supported local build workflow. Backend deployment is not configured in this template yet; see the deployment TODO in [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting).
+
 ## Build screens and themes
 
-From the Flutter project root:
+Run from the repository root:
 
-```bash
+```sh
 stac build
 ```
 
-The CLI scans `stac/lib/` for `@StacScreen` and `@StacThemeRef` entries, compiles them into JSON, and writes artifacts under **`stac/.build/`**.
+The CLI scans `stac/` (relative to the current directory) for `@StacScreen` and `@StacThemeRef` entries, compiles them into JSON, and writes the artifacts under **`stac/.build/`**. Run from the repo root, this only picks up the root-level `stac/lib/hello_world.dart` sample — the reference app's screens live under `example/stac/lib/`. To build those, either run `stac build --project example` from the repo root, or `cd example && stac build`. Use this to inspect or validate the generated screen/theme payloads locally.
 
-```bash
-stac build --validate   # accepted but currently a no-op
+The `--validate` flag is accepted but is currently a no-op:
+
+```sh
+stac build --validate
 ```
 
 ## Build output directories
+
+The local build and watch workflows use separate output directories:
 
 | Directory | Written by | Used for |
 |---|---|---|
@@ -23,40 +29,21 @@ stac build --validate   # accepted but currently a no-op
 
 Do not hand-edit either directory. Re-run `stac build` or use `stac watch` after changing a DSL file or a runtime model/parser.
 
-## Deploy
+## Deployment status
 
-The standard CLI workflow is:
+For the **reference app in this repo**, there is no supported deploy command — local `stac build` output under `stac/.build/` is not production content (see [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting) TODO).
+
+For **generated Mason projects**, the standard CLI workflow from the README applies:
 
 ```bash
 stac login
-stac init
-stac build
-stac watch
-stac deploy
+stac init    # creates/updates project config
+stac build   # compiles DSL to stac/.build/
+stac watch   # Tailscale Funnel dev loop
+stac deploy  # publishes via configured Stac service
 ```
 
-- `stac init` creates or updates the project configuration.
-- `stac build` compiles Dart DSL screens and themes to JSON.
-- `stac watch` runs the local Funnel-based development loop.
-- `stac deploy` publishes generated UI through the configured Stac service.
-
-The CLI reads credentials from:
-
-```text
-~/.stac/.env       # production
-~/.stac/.env.dev   # development
-```
-
-Expected keys:
-
-```text
-STAC_BASE_API_URL
-STAC_GOOGLE_CLIENT_ID
-STAC_GOOGLE_CLIENT_SECRET  # optional
-STAC_FIREBASE_API_KEY
-```
-
-Until backend endpoints and auth are configured for your Stac service, `stac build` and `stac watch` are the supported local workflows — do not treat local build output as deployed production content.
+Credentials are read from `~/.stac/.env` (production) / `~/.stac/.env.dev` (development): `STAC_BASE_API_URL`, `STAC_GOOGLE_CLIENT_ID`, `STAC_GOOGLE_CLIENT_SECRET`, `STAC_FIREBASE_API_KEY`.
 
 ## Same command on iOS and Android
 
@@ -65,6 +52,6 @@ Until backend endpoints and auth are configured for your Stac service, `stac bui
 ## Related pages
 
 - [CLI Reference](CLI-Reference) — command and flag list
-- [Development Workflow](Development-Workflow) — local hot-reload loop with Tailscale
+- [Development Workflow](Development-Workflow) — local hot-reload loop
 - [Runtime Routing](Runtime-Routing) — how the app selects the local or backend screen URL
 - [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting) — deployment TODO and other sharp edges
