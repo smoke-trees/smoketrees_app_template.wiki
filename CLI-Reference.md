@@ -58,7 +58,25 @@ GET /app-screens?screenName=<name>&isLatest=true
 GET /app-themes?themeName=<name>&isLatest=true
 ```
 
-Stop with Ctrl+C. See [Build & Deploy](Build-and-Deploy) for the `build` → `server` flow.
+### Keys while the server is running
+
+| Key | Action |
+|---|---|
+| `R` / `r` | Restart the server, reloading the manifest and JSON from disk while keeping the Funnel URL. |
+| `Q` / `q` / `Ctrl+C` | Stop the server. |
+
+After running `stac build` or changing JSON files manually, press `R` to reload the server without stopping and starting it again. In non-TTY terminals, such as CI or piped output, type the key and press `Enter`.
+
+### Request logs
+
+Every request includes the timestamp, method, path, status, duration, and client IP:
+
+```text
+13:37:52 GET /app-screens?screenName=home&isLatest=true -> 200 (9ms) from 127.0.0.1
+13:37:52 GET /app-screens?screenName=missing&isLatest=true -> 404 (0ms) from 127.0.0.1
+```
+
+See [Build & Deploy](Build-and-Deploy) for the `build` → `server` flow.
 
 ## Mason commands (for generated projects)
 

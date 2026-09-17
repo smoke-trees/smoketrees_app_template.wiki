@@ -42,7 +42,16 @@ stac server
 stac server --port 3000 --no-funnel
 ```
 
-`stac server` exits with an error if the output directory does not exist, so always run `stac build` first. Full flag list (`--port`, `--output-dir`, `--[no-]funnel`) is in [CLI Reference](CLI-Reference#server-flags). Stop with Ctrl+C.
+`stac server` exits with an error if the output directory does not exist, so always run `stac build` first. Full flag list (`--port`, `--output-dir`, `--[no-]funnel`) is in [CLI Reference](CLI-Reference#server-flags).
+
+While the server is running, press `R` or `r` to reload the manifest and JSON from disk while keeping the Funnel URL. Press `Q`, `q`, or `Ctrl+C` to stop it. In non-TTY terminals, type the key and press `Enter`.
+
+Each request is logged with its timestamp, method, path, status, duration, and client IP.
+
+```text
+13:37:52 GET /app-screens?screenName=home&isLatest=true -> 200 (9ms) from 127.0.0.1
+13:37:52 GET /app-screens?screenName=missing&isLatest=true -> 404 (0ms) from 127.0.0.1
+```
 
 ## Deployment status
 
