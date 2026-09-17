@@ -4,7 +4,7 @@ Sharp edges collected from the codebase's own documentation. Check here before f
 
 ## Port 8090 must be free
 
-A second [watch session](Development-Workflow) (or any leftover process) makes startup die with a raw `SocketException: Failed to create server socket … errno = 10048` rather than a friendly message.
+A second [watch session](Development-Workflow) (or a running `stac server`, or any leftover process — both default to port `8090`) makes startup die with a raw `SocketException: Failed to create server socket … errno = 10048` rather than a friendly message.
 
 **Fix:** pass `--port 8099`, or find and kill the old session.
 

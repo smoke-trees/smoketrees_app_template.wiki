@@ -9,6 +9,7 @@
 | `stac init` | Scaffold a Stac project (`stac/` sample, `default_stac_options.dart`, optional skills install). |
 | `stac build` | Compile annotated DSL in `stac/` into `stac/.build/` JSON. |
 | `stac watch` | Local hot-reload loop (see [Development Workflow](Development-Workflow)). |
+| `stac server` | Serve pre-built JSON from `stac/.build/` without watching or launching the app (see below). |
 | `stac login` / `logout` / `status` | Cloud auth. |
 | `stac project create --name <n>` / `project list` | Cloud project management. |
 | `stac skills add` | Install a skill. |
@@ -28,6 +29,36 @@
 ## Watch flags
 
 `stac watch --port/--host/--device/--no-app/--no-dev` — see [Development Workflow](Development-Workflow#options) for the full table. No `--project` flag exists for `watch`.
+
+## Server flags
+
+`stac server` serves the JSON already compiled by `stac build`. It does not watch for changes and does not launch the Flutter app. Run `stac build` first — the command exits with an error if the output directory does not exist.
+
+```sh
+# Serve stac/.build/ with defaults (port 8090, funnel on)
+stac server
+
+# Custom port, no Tailscale funnel
+stac server --port 3000 --no-funnel
+
+# Serve from a custom directory
+stac server --output-dir custom/path
+```
+
+| Flag | Default | Purpose |
+|---|---|---|
+| `-p`, `--port <n>` | `8090` | Port the server listens on. |
+| `-o`, `--output-dir <dir>` | `stac/.build` | Directory containing the pre-built JSON files, resolved relative to the current directory. |
+| `-f`, `--[no-]funnel` | on | Expose the server via Tailscale Funnel (`--no-funnel` serves local HTTP only). |
+
+Endpoints served:
+
+```
+GET /app-screens?screenName=<name>&isLatest=true
+GET /app-themes?themeName=<name>&isLatest=true
+```
+
+Stop with Ctrl+C. See [Build & Deploy](Build-and-Deploy) for the `build` → `server` flow.
 
 ## Mason commands (for generated projects)
 

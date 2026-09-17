@@ -29,6 +29,21 @@ The local build and watch workflows use separate output directories:
 
 Do not hand-edit either directory. Re-run `stac build` or use `stac watch` after changing a DSL file or a runtime model/parser.
 
+## Serve the built JSON
+
+Use `stac server` to serve the pre-built output from `stac/.build/` over HTTP (same `GET /app-screens` / `GET /app-themes` endpoints as the watch dev server). Unlike `stac watch`, it does not rebuild on save and does not launch the Flutter app:
+
+```sh
+# Build first, then serve
+stac build
+stac server
+
+# Custom port without Tailscale funnel
+stac server --port 3000 --no-funnel
+```
+
+`stac server` exits with an error if the output directory does not exist, so always run `stac build` first. Full flag list (`--port`, `--output-dir`, `--[no-]funnel`) is in [CLI Reference](CLI-Reference#server-flags). Stop with Ctrl+C.
+
 ## Deployment status
 
 For the **reference app in this repo**, there is no supported deploy command — local `stac build` output under `stac/.build/` is not production content (see [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting) TODO).

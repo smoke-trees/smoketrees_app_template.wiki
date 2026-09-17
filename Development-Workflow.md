@@ -1,6 +1,6 @@
 # Development Workflow
 
-`stac watch` is the daily loop for editing screens/themes and seeing them hot-reload in the running app.
+`stac watch` is the daily loop for editing screens/themes and seeing them hot-reload in the running app. For serving already-built JSON without the watch loop or app launch (e.g. pointing a device at a stable build), use `stac server` instead — see [CLI Reference](CLI-Reference#server-flags) and [Build & Deploy](Build-and-Deploy#serve-the-built-json).
 
 > **Generated projects (Mason brick):** `stac watch` uses **Tailscale Funnel** — it builds into `stac/.dev-build/`, serves on `127.0.0.1:8090`, exposes via `tailscale funnel`, and injects the `https://your-machine.your-tailnet.ts.net` URL into the debug build automatically (devices need only internet, not Tailscale). See README "Local Development With Tailscale Funnel" for `tailscale funnel http://127.0.0.1:8090` setup and `tailscale funnel status`. The LAN `0.0.0.0:8090` + `STAC_LOCAL_DEV`/`STAC_DEV_HOST` flow below is the reference-app path inside *this* repo.
 
