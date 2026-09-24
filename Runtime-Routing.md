@@ -1,4 +1,4 @@
-# Runtime Routing: `AppUrls` and `STAC_LOCAL_DEV`
+# Runtime Routing: `AppUrls` and `STAC_DEV_BASE_URL`
 
 The app keeps **two** base URLs on purpose (`example/lib/utils/urls.dart`):
 
@@ -12,26 +12,27 @@ The app keeps **two** base URLs on purpose (`example/lib/utils/urls.dart`):
 `stacBaseUrl` is a **compile-time** getter:
 
 ```dart
-const isLocalDev = bool.fromEnvironment('STAC_LOCAL_DEV');
-if (!isLocalDev) return backendUrl;                       // real backend
-const host = String.fromEnvironment('STAC_DEV_HOST', defaultValue: 'localhost');
-const port = String.fromEnvironment('STAC_DEV_PORT', defaultValue: '8070');
-return 'http://$host:$port';                              // local dev server
+const devBaseUrl = String.fromEnvironment('STAC_DEV_BASE_URL');
+
+if (kDebugMode && devBaseUrl.isNotEmpty) {
+  return devBaseUrl;
+}
+return backendUrl;
 ```
 
-So one codebase points at either target, decided entirely by `--dart-define=STAC_LOCAL_DEV=true`:
+So one codebase points at either target, decided entirely by the debug build's `STAC_DEV_BASE_URL` define:
 
-- The [watch session](Development-Workflow) passes that define (plus host and port) automatically.
-- A plain `flutter run` doesn't pass it, and stays on `backendUrl`.
+- The [watch session](Development-Workflow) passes the selected development URL automatically. It prefers Tailscale Funnel where available, with ADB reverse or a LAN URL as fallbacks.
+- A plain `flutter run` passes no define, so screens and data both use `backendUrl`.
 
-`main.dart` reads the same flag to switch Stac's cache to `networkOnly` during dev, so you always see the latest JSON rather than a cached copy.
+The development override is only used in debug builds. Release builds continue to use the configured backend URL.
 
 ## Common trap
 
-`AppUrls.backendUrl` and `AppUrls.stacBaseUrl` are resolved at **compile time**, not read from a runtime environment variable. Editing `urls.dart`, or expecting a shell/`launch.json` env var to override them, silently does nothing until you pass the value via `--dart-define` and rebuild. See [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting) for the full list.
+`AppUrls.backendUrl` and `AppUrls.stacBaseUrl` are resolved at **compile time**, not read from a runtime environment variable. Editing `urls.dart`, or expecting a shell/`launch.json` env var to override them, silently does nothing until you pass a value via `--dart-define` and rebuild. See [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting) for the full list.
 
 ## Related pages
 
 - [Getting Started](Getting-Started) — where `backendUrl` is first set
-- [Development Workflow](Development-Workflow) — how the watch session sets `STAC_LOCAL_DEV` automatically
+- [Development Workflow](Development-Workflow) — how the watch session selects and passes the development URL
 - [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting) — deferred deployment configuration

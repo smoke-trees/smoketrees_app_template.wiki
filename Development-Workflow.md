@@ -2,7 +2,7 @@
 
 `stac watch` is the daily loop for editing screens/themes and seeing them hot-reload in the running app. For serving already-built JSON without the watch loop or app launch (e.g. pointing a device at a stable build), use `stac server` instead — see [CLI Reference](CLI-Reference#server-flags) and [Build & Deploy](Build-and-Deploy#serve-the-built-json).
 
-> **Generated projects (Mason brick):** `stac watch` uses **Tailscale Funnel** — it builds into `stac/.dev-build/`, serves on `127.0.0.1:8090`, exposes via `tailscale funnel`, and injects the `https://your-machine.your-tailnet.ts.net` URL into the debug build automatically (devices need only internet, not Tailscale). See README "Local Development With Tailscale Funnel" for `tailscale funnel http://127.0.0.1:8090` setup and `tailscale funnel status`. The LAN `0.0.0.0:8090` + `STAC_LOCAL_DEV`/`STAC_DEV_HOST` flow below is the reference-app path inside *this* repo.
+> **Local development URL selection:** `stac watch` builds into `stac/.dev-build/` and starts a server on port `8090`. It attempts Tailscale Funnel, falling back to ADB reverse for Android or a LAN URL when appropriate, then passes the selected URL to the debug app as `STAC_DEV_BASE_URL`. The test device needs internet access, but does not need Tailscale installed.
 
 ## What it is
 
@@ -22,8 +22,8 @@ stac watch
 ## What it does on startup
 
 1. Reads the build ledger `.stac/manifest.json`.
-2. Starts a local dev server on **`0.0.0.0:8090`**.
-3. Spawns `flutter run --machine`, passing `--dart-define=STAC_LOCAL_DEV`, `STAC_DEV_HOST`, `STAC_DEV_PORT`.
+2. Starts a local dev server on port **`8090`**.
+3. Selects a reachable development URL (Tailscale Funnel, ADB reverse, or LAN fallback) and passes it to `flutter run` as `STAC_DEV_BASE_URL`.
 4. Scans `stac/` and `lib/` for `@StacScreen` / `@StacThemeRef` entries, builds every screen and theme once into **`stac/.dev-build/`**, then watches both directories. Changes to a parser/model under `lib/` rebuild screens that import it.
 
 ## What happens on every save
@@ -39,8 +39,8 @@ Failed builds are skipped — the error is printed and the last good build stays
 The dev server mimics the backend's two read endpoints, so the app fetches screens from it instead of the real backend:
 
 ```
-GET /app-screens?screenName=<name>   -> {"result": [{"name", "screenJson", "version"}]}
-GET /app-themes?themeName=<name>     -> {"result": [{"name", "themeJson", "version"}]}
+GET /app-screens/get-latest?screenName=<name>&appVersion=<version>   -> {"result": [{"name", "screenJson", "version"}]}
+GET /app-themes/get-latest?themeName=<name>&appVersion=<version>     -> {"result": [{"name", "themeJson", "version"}]}
 ```
 
 Stop with **`q`** or **Ctrl+C** — both restore the terminal, cancel the watchers, stop the dev server, and kill the spawned app.
@@ -49,11 +49,8 @@ Stop with **`q`** or **Ctrl+C** — both restore the terminal, cancel the watche
 
 | Flag | Default | Effect |
 |---|---|---|
-| `--port <n>` | `8090` | Dev server port, also passed as `STAC_DEV_PORT`. |
-| `--host <s>` | `192.168.1.17` | Host advertised to the app as `STAC_DEV_HOST`. Use your machine's LAN IP for physical devices, `localhost` for emulators on the same machine. |
 | `--device <id>` | auto | Passed to `flutter run` as `-d <id>`. `flutter devices` lists IDs. |
 | `--no-app` | app spawns | Run the server and watch loop without launching the app. |
-| `--no-dev` | dev routing on | Opts **out** of local-dev routing: the app is built with `STAC_LOCAL_DEV=false` and fetches screens from `backendUrl` instead of the dev server. |
 
 ## Two common invocations
 
@@ -61,11 +58,10 @@ Stop with **`q`** or **Ctrl+C** — both restore the terminal, cancel the watche
 # Standard local loop
 stac watch
 
-# Watch only, no app — you run the app yourself (e.g. from an IDE)
+# Watch and serve without launching the app
 stac watch --no-app
-# then, from another terminal:
-fvm flutter run --dart-define=STAC_LOCAL_DEV=true \
-  --dart-define=STAC_DEV_HOST=localhost --dart-define=STAC_DEV_PORT=8090
+# then, from another terminal, pass the URL printed by stac watch:
+fvm flutter run --dart-define=STAC_DEV_BASE_URL=<printed-url>
 ```
 
 ## Editing a screen (example)
@@ -137,5 +133,5 @@ With `--no-app` there's no app to talk to, so `r`/`R` print an advisory instead 
 ## Related pages
 
 - [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting) — deployment is a future TODO and is not configured
-- [Runtime Routing](Runtime-Routing) — how `STAC_LOCAL_DEV` decides where screens are fetched from
+- [Runtime Routing](Runtime-Routing) — how `STAC_DEV_BASE_URL` decides where screens are fetched from
 - [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting) — port conflicts and other sharp edges

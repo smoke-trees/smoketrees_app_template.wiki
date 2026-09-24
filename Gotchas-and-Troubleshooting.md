@@ -6,24 +6,19 @@ Sharp edges collected from the codebase's own documentation. Check here before f
 
 A second [watch session](Development-Workflow) (or a running `stac server`, or any leftover process — both default to port `8090`) makes startup die with a raw `SocketException: Failed to create server socket … errno = 10048` rather than a friendly message.
 
-**Fix:** pass `--port 8099`, or find and kill the old session.
+**Fix:** stop the old session, or use `stac server --port 8099` when you only need a separately configured server. `stac watch` does not expose a port override.
 
-## `stacBaseUrl` and `STAC_LOCAL_DEV` are compile-time
+## `stacBaseUrl` and `STAC_DEV_BASE_URL` are compile-time
 
 Editing `urls.dart` needs a **full restart** of the spawned app (`q`, then relaunch) — a hot reload won't pick it up. Process env vars can't change `fromEnvironment` values either; only `--dart-define` can. See [Runtime Routing](Runtime-Routing).
 
-## Deployment (generated Mason projects vs this repo)
+## Deployment
 
-- **This repo (reference app):** `stac build` only creates local JSON under `stac/.build/`; deployment is TODO (needs `POST /screens`/`POST /themes` endpoints, auth, release verification). Use `stac watch`/`stac build` locally.
-- **Generated Mason projects:** `stac deploy` is supported via the Stac service — see [Build & Deploy](Build-and-Deploy) for `stac login`/`init`/`deploy` and `~/.stac/.env` keys (`STAC_BASE_API_URL`, `STAC_GOOGLE_CLIENT_ID`, etc.) from the README.
+Deployment is not configured in this template. `stac build` only creates local JSON under `stac/.build/`; publishing production screens and themes requires backend upload endpoints, authentication, and a release workflow that are still TODO. Use `stac watch` or `stac build` locally while those are being configured.
 
-## Tailscale note (generated projects)
+## Tailscale and development URL selection
 
-Generated projects use `tailscale funnel http://127.0.0.1:8090` for `stac watch` (see [Development Workflow](Development-Workflow)). If `tailscale` missing, `stac watch` exits with setup instructions; check `tailscale funnel status`. This supplements the LAN `0.0.0.0:8090` flow documented below for the reference app.
-
-## Port mismatch in the fallback default
-
-The watch server defaults to port `8090`, but `urls.dart`'s `STAC_DEV_PORT` fallback default is `8070`. This only matters if the `--dart-define` goes missing somehow — the watch session always passes the real port, so in normal use this is invisible.
+`stac watch` attempts Tailscale Funnel first, then selects ADB reverse or a LAN URL when needed. If `tailscale` is unavailable or Funnel is not enabled, check `tailscale funnel status` and review the URL printed by the watcher. The same behavior applies to generated projects and the reference app; see [Development Workflow](Development-Workflow).
 
 ## Themes cost a hot restart
 
@@ -31,7 +26,7 @@ Editing `st_theme.dart` is a slower edit cycle than editing a screen, because th
 
 ## `stac watch` and `stac build` target the repo root by default
 
-Both commands resolve `stac/` and `lib/` relative to the **current working directory**, not a fixed project root. `stac build` accepts `--project <dir>` to point elsewhere; `stac watch` has **no such flag**.
+Both commands resolve the project from the **current working directory**, not a fixed repository root. `stac build` reads `lib/default_stac_options.dart` when present and otherwise uses `stac/` → `stac/.build/`; `stac build` also accepts `--project <dir>`. `stac watch` has **no `--project` flag** and currently uses `stac/` → `stac/.dev-build/`.
 
 The repo has two `stac/` directories: the top-level `stac/lib/` (only the `hello_world` sample right now) and `example/stac/lib/` (the full reference app — `splash_page`, `sign_in`, `bottom_navigation`, `wildcard_page`, etc.). Run either command from the repo root and it will silently only ever build `hello_world` — no error, no warning, just no reference-app screens rebuilding.
 

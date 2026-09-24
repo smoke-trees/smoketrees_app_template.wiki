@@ -28,7 +28,7 @@
 
 ## Watch flags
 
-`stac watch --port/--host/--device/--no-app/--no-dev` — see [Development Workflow](Development-Workflow#options) for the full table. No `--project` flag exists for `watch`.
+`stac watch --device/--no-app` — see [Development Workflow](Development-Workflow#options) for the full table. No `--project` flag exists for `watch`.
 
 ## Server flags
 
@@ -54,8 +54,8 @@ stac server --output-dir custom/path
 Endpoints served:
 
 ```
-GET /app-screens?screenName=<name>&isLatest=true
-GET /app-themes?themeName=<name>&isLatest=true
+GET /app-screens/get-latest?screenName=<name>&appVersion=<version>
+GET /app-themes/get-latest?themeName=<name>&appVersion=<version>
 ```
 
 ### Keys while the server is running
@@ -72,8 +72,8 @@ After running `stac build` or changing JSON files manually, press `R` to reload 
 Every request includes the timestamp, method, path, status, duration, and client IP:
 
 ```text
-13:37:52 GET /app-screens?screenName=home&isLatest=true -> 200 (9ms) from 127.0.0.1
-13:37:52 GET /app-screens?screenName=missing&isLatest=true -> 404 (0ms) from 127.0.0.1
+13:37:52 GET /app-screens/get-latest?screenName=home&appVersion=1.0.0 -> 200 (9ms) from 127.0.0.1
+13:37:52 GET /app-screens/get-latest?screenName=missing&appVersion=1.0.0 -> 404 (0ms) from 127.0.0.1
 ```
 
 See [Build & Deploy](Build-and-Deploy) for the `build` → `server` flow.

@@ -110,7 +110,7 @@ dependency_overrides:
 
 ### 2. Install the `stac` CLI (one time)
 
-**Required.** The CLI is a globally activated package pulled from the `st_sdui` monorepo — it is *not* a dependency of the root project, so step 1 does not resolve it:
+**Required.** The CLI is a globally activated package (`packages/stac_cli`) pulled from the `st_sdui` monorepo. It is *not* one of the app's `dependencies` or `dependency_overrides`, so step 1 does not resolve it:
 
 ```sh
 dart pub global activate --source git --git-path packages/stac_cli --git-ref main https://github.com/smoke-trees/st_sdui.git
@@ -134,13 +134,13 @@ This file is not generated — it's yours to edit. There's a second URL behind a
 fvm flutter run
 ```
 
-A plain `flutter run` passes no `STAC_LOCAL_DEV`, so the app fetches **both** data and screen JSON from `backendUrl`. This isolates backend problems before adding the watch loop — a bad `backendUrl` otherwise surfaces as a blank splash screen or an auth error with no obvious cause.
+A plain `flutter run` passes no `STAC_DEV_BASE_URL`, so the app fetches **both** data and screen JSON from `backendUrl`. This isolates backend problems before adding the watch loop — a bad `backendUrl` otherwise surfaces as a blank splash screen or an auth error with no obvious cause.
 
 The first screen is `splash_page`, which auto-routes after ~5s to `sign_in` (no saved user) or `bottom_navigation` (user persisted in Hive).
 
 ### 5. Start the watch session
 
-`stac watch` resolves `stac/` and `lib/` relative to your **current directory** — it has no `--project` flag. The reference screens (`splash_page`, `sign_in`, etc.) live under `example/stac/lib/`, not the repo-root `stac/lib/` (which only has `hello_world.dart`). To watch the reference app, run the command from inside `example/`:
+`stac watch` resolves the project from your **current directory** — it has no `--project` flag. The reference screens (`splash_page`, `sign_in`, etc.) live under `example/stac/lib/`, not the repo-root `stac/lib/` (which only has `hello_world.dart`). To watch the reference app, run the command from inside `example/`:
 
 ```sh
 cd example

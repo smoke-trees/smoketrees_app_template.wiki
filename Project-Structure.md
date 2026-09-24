@@ -1,10 +1,10 @@
 # Project Structure
 
-## Full layout (this repo)
+## Abbreviated root layout (this repo)
 
 ```
 smoketrees_app_template/
-├── example/                     # example todo application
+├── example/                     # runnable reference app (its own lib/ and stac/)
 ├── __brick__/                   # Mason template source (copied via mason make)
 ├── brick.yaml / hooks/          # Mason vars + post_gen hook
 ├── lib/

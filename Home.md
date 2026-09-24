@@ -72,18 +72,24 @@ Generated project after `mason make smoketrees_app` (see [Project Structure](Pro
 my_app/
 ├── lib/
 │   ├── app/                     # Routes and bindings
-│   ├── core/                    # Networking, storage, services
+│   ├── core/                    # Networking, storage, and services
+│   ├── enums/                   # Shared enums
+│   ├── features/                # Feature modules (when included)
 │   ├── shared/                  # Reusable widgets
-│   ├── stac_runtime/widgets/    # Custom widget parsers
-│   ├── stac_runtime/actions/    # Custom action parsers
-│   ├── stac_runtime/stac_registry.dart
+│   ├── stac_runtime/            # Custom widget/action models and parsers
+│   ├── theme/                   # Theme helpers
+│   ├── utils/                   # Shared utilities
 │   ├── default_stac_options.dart
-│   └── main.dart
+│   ├── main.dart
+│   └── <project_name>.dart
 ├── stac/lib/                    # DSL screens and themes
 ├── stac/.build/ / .dev-build/   # Generated JSON
+├── assets/                      # Template assets
 ├── create_stac_parser.dart / create_stac_action.dart
-└── ios/Podfile                  # Requires platform :ios, '15.0' (see Getting Started)
+└── ios/Podfile                  # Platform config is not replaced
 ```
+
+The generated `example/` content and optional features depend on the Mason prompts. Existing platform directories such as `android/`, `ios/`, and `web/` remain in the target project.
 
 > **The `example/` folder is the reference app.** It contains runnable routes, features, backend integration, and examples of app-level models, parsers, and actions. Keep or replace it as a unit when turning the template into an application.
 >

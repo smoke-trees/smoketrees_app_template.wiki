@@ -10,7 +10,7 @@ Run from the repository root:
 stac build
 ```
 
-The CLI scans `stac/` (relative to the current directory) for `@StacScreen` and `@StacThemeRef` entries, compiles them into JSON, and writes the artifacts under **`stac/.build/`**. Run from the repo root, this only picks up the root-level `stac/lib/hello_world.dart` sample — the reference app's screens live under `example/stac/lib/`. To build those, either run `stac build --project example` from the repo root, or `cd example && stac build`. Use this to inspect or validate the generated screen/theme payloads locally.
+The CLI resolves the project from the current directory (or `--project`), reads `lib/default_stac_options.dart` when present, and otherwise scans `stac/` for `@StacScreen` and `@StacThemeRef` entries, writing artifacts under **`stac/.build/`**. Run from the repo root, this only picks up the root-level `stac/lib/hello_world.dart` sample — the reference app's screens live under `example/stac/lib/`. To build those, either run `stac build --project example` from the repo root, or `cd example && stac build`.
 
 The `--validate` flag is accepted but is currently a no-op:
 
@@ -31,7 +31,7 @@ Do not hand-edit either directory. Re-run `stac build` or use `stac watch` after
 
 ## Serve the built JSON
 
-Use `stac server` to serve the pre-built output from `stac/.build/` over HTTP (same `GET /app-screens` / `GET /app-themes` endpoints as the watch dev server). Unlike `stac watch`, it does not rebuild on save and does not launch the Flutter app:
+Use `stac server` to serve the pre-built output from `stac/.build/` over HTTP (same `GET /app-screens/get-latest` / `GET /app-themes/get-latest` endpoints as the watch dev server). Unlike `stac watch`, it does not rebuild on save and does not launch the Flutter app:
 
 ```sh
 # Build first, then serve
@@ -49,25 +49,15 @@ While the server is running, press `R` or `r` to reload the manifest and JSON fr
 Each request is logged with its timestamp, method, path, status, duration, and client IP.
 
 ```text
-13:37:52 GET /app-screens?screenName=home&isLatest=true -> 200 (9ms) from 127.0.0.1
-13:37:52 GET /app-screens?screenName=missing&isLatest=true -> 404 (0ms) from 127.0.0.1
+13:37:52 GET /app-screens/get-latest?screenName=home&appVersion=1.0.0 -> 200 (9ms) from 127.0.0.1
+13:37:52 GET /app-screens/get-latest?screenName=missing&appVersion=1.0.0 -> 404 (0ms) from 127.0.0.1
 ```
 
 ## Deployment status
 
 For the **reference app in this repo**, there is no supported deploy command — local `stac build` output under `stac/.build/` is not production content (see [Gotchas & Troubleshooting](Gotchas-and-Troubleshooting) TODO).
 
-For **generated Mason projects**, the standard CLI workflow from the README applies:
-
-```bash
-stac login
-stac init    # creates/updates project config
-stac build   # compiles DSL to stac/.build/
-stac watch   # Tailscale Funnel dev loop
-stac deploy  # publishes via configured Stac service
-```
-
-Credentials are read from `~/.stac/.env` (production) / `~/.stac/.env.dev` (development): `STAC_BASE_API_URL`, `STAC_GOOGLE_CLIENT_ID`, `STAC_GOOGLE_CLIENT_SECRET`, `STAC_FIREBASE_API_KEY`.
+Backend deployment is not configured in this template. `stac build` and `stac watch` provide local JSON generation and serving only; do not treat `stac/.build/` as published production content until a backend upload API and release workflow are configured.
 
 ## Same command on iOS and Android
 
